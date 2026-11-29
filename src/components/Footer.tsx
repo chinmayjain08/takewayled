@@ -61,7 +61,7 @@ export default function Footer() {
                 <Phone className="w-4 h-4 text-emerald-400 shrink-0" />
                 <a href="tel:+919799700898" className="hover:text-emerald-300 font-bold">+91 97997 00898</a>
                 <span className="text-zinc-650">/</span>
-                <a href="https://wa.me/918766616660" className="hover:text-emerald-300 font-bold">+91 87666 16660</a>
+                <a href="https://wa.me/919799700898" className="hover:text-emerald-300 font-bold">+91 97997 00898</a>
               </div>
               <div className="text-[11px] text-zinc-500 font-mono pt-1">
                 GSTIN: <span className="text-zinc-300">08AAQFA5328K1Z2</span> • Trusted Since 2009

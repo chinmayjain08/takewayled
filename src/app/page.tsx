@@ -407,12 +407,12 @@ export default async function HomePage() {
           </p>
           <div className="pt-2 flex flex-col sm:flex-row justify-center gap-4">
             <a
-              href="https://wa.me/918766616660?text=Hi%2C%20I%20have%20an%20active%20commercial%20LED%20lighting%20tender%20and%20need%20a%20B2B%20quotation."
+              href="https://wa.me/919799700898?text=Hi%2C%20I%20have%20an%20active%20commercial%20LED%20lighting%20tender%20and%20need%20a%20B2B%20quotation."
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center px-8 py-4 rounded-xl text-sm font-mono font-bold text-zinc-950 bg-emerald-400 hover:bg-emerald-300 shadow-[0_0_20px_rgba(52,211,153,0.4)] transition-all duration-300"
             >
-              Direct WhatsApp Inquiry (+91 87666 16660)
+              Direct WhatsApp Inquiry (+91 97997 00898)
             </a>
             <Link
               href="/contact"

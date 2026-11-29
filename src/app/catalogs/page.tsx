@@ -48,7 +48,7 @@ export default function CatalogsPage() {
           </p>
         </div>
         <a
-          href="https://wa.me/918766616660?text=Hi%20TakewayLED%2C%20please%20send%20me%20the%20IES%20photometric%20files%20and%20Dialux%20simulation%20for%20our%20project."
+          href="https://wa.me/919799700898?text=Hi%20TakewayLED%2C%20please%20send%20me%20the%20IES%20photometric%20files%20and%20Dialux%20simulation%20for%20our%20project."
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center px-6 py-3.5 rounded-xl text-xs font-mono font-bold text-zinc-950 bg-cyan-400 hover:bg-cyan-300 shadow-cyan-glow shrink-0 transition-all"

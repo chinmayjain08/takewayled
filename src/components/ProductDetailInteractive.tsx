@@ -101,7 +101,7 @@ export default function ProductDetailInteractive({
       currentVariant ? ` - Model: ${currentVariant.model} (${currentVariant.wattage}, ${currentVariant.capacity})` : ` (${product.wattage})`
     }. Ingress: ${product.ip_rating}. Please share B2B wholesale pricing, production lead time, and catalog datasheet.`
   );
-  const whatsappUrl = `https://wa.me/918766616660?text=${whatsappMessage}`;
+  const whatsappUrl = `https://wa.me/919799700898?text=${whatsappMessage}`;
 
   return (
     <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">

@@ -177,7 +177,7 @@ export default function ProcurementPage() {
               <ArrowRight className="w-4 h-4 ml-2" />
             </Link>
             <a
-              href="https://wa.me/918766616660?text=Hi%20TakewayLED%2C%20I%20would%20like%20to%20get%20an%20export%20price%20quote%20(Proforma%20Invoice)%20for%20international%20shipment."
+              href="https://wa.me/919799700898?text=Hi%20TakewayLED%2C%20I%20would%20like%20to%20get%20an%20export%20price%20quote%20(Proforma%20Invoice)%20for%20international%20shipment."
               target="_blank"
               rel="noopener noreferrer"
               className="w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 rounded-xl text-sm font-mono font-semibold text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-emerald-400/50 transition-all duration-300"
@@ -451,7 +451,7 @@ export default function ProcurementPage() {
               Get Export Price Quote
             </Link>
             <a
-              href="https://wa.me/918766616660?text=Hi%20TakewayLED%2C%20I%20would%20like%20to%20get%20an%20export%20price%20quote%20(Proforma%20Invoice)%20for%20international%20shipment."
+              href="https://wa.me/919799700898?text=Hi%20TakewayLED%2C%20I%20would%20like%20to%20get%20an%20export%20price%20quote%20(Proforma%20Invoice)%20for%20international%20shipment."
               target="_blank"
               rel="noopener noreferrer"
               className="w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 rounded-xl text-sm font-mono font-semibold text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-emerald-400/50 transition-all"

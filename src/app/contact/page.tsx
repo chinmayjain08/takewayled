@@ -37,13 +37,13 @@ export default function ContactPage() {
               Connect with our project sales engineers in Jaipur directly. Wholesale quotations, dealer pricing, and dispatch details provided promptly.
             </p>
             <a
-              href="https://wa.me/918766616660?text=Hi%20TakewayLED%20Team%2C%20I%20have%20an%20urgent%20commercial%20lighting%20quotation%20request."
+              href="https://wa.me/919799700898?text=Hi%20TakewayLED%20Team%2C%20I%20have%20an%20urgent%20commercial%20lighting%20quotation%20request."
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center w-full py-3 px-4 rounded-xl text-xs font-mono font-bold text-zinc-950 bg-emerald-400 hover:bg-emerald-300 shadow-[0_0_15px_rgba(52,211,153,0.3)] transition-all"
             >
               <MessageCircle className="w-4 h-4 mr-2" />
-              Message Sales Desk (+91 87666 16660)
+              Message Sales Desk (+91 97997 00898)
             </a>
           </div>
 
@@ -57,7 +57,7 @@ export default function ContactPage() {
                 <MapPin className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
                 <div>
                   <div className="font-bold text-white">Registered Address (Aasma Enterprises):</div>
-                  <div className="text-zinc-400 mt-0.5">E-116, Vishwas Path, Ajmer Road, Nirman Nagar, Jaipur, Rajasthan 302019, India</div>
+                  <div className="text-zinc-400 mt-0.5">Office No. A-203, 2nd Floor, Chordia's Kosmos, Block A, Plot No. E-05, Dr. Rajendra Prasad Nagar, Village Badarwas, Gopalpura Bypass Road, Jaipur – 302020, Rajasthan, India</div>
                 </div>
               </div>
 
@@ -65,8 +65,8 @@ export default function ContactPage() {
                 <Mail className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                 <div>
                   <div className="font-bold text-white">Direct Quotation Email:</div>
-                  <a href="mailto:takewayled@gmail.com" className="text-cyan-400 hover:underline mt-0.5 block">
-                    takewayled@gmail.com
+                  <a href="mailto:contact@takewayled.com" className="text-cyan-400 hover:underline mt-0.5 block">
+                    contact@takewayled.com
                   </a>
                 </div>
               </div>

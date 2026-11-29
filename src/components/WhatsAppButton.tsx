@@ -9,7 +9,7 @@ export default function WhatsAppButton() {
   const defaultMessage = encodeURIComponent(
     'Hi TakewayLED Team (Aasma Enterprises), I am looking for commercial LED / Solar lighting fixtures for an upcoming project. Please share your product catalog and B2B wholesale pricing.'
   );
-  const whatsappUrl = `https://wa.me/918766616660?text=${defaultMessage}`;
+  const whatsappUrl = `https://wa.me/919799700898?text=${defaultMessage}`;
 
   return (
     <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end">

@@ -217,7 +217,7 @@ function SingleCatalogViewer({ catalog, onBack }: { catalog: CatalogDefinition; 
             {catalog.pdfLabel}
           </a>
           <a
-            href={`https://wa.me/918766616660?text=Hi%20TakewayLED%2C%20please%20send%20me%20the%20${encodeURIComponent(catalog.name)}%20PDF%20and%20pricing.`}
+            href={`https://wa.me/919799700898?text=Hi%20TakewayLED%2C%20please%20send%20me%20the%20${encodeURIComponent(catalog.name)}%20PDF%20and%20pricing.`}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center px-5 py-3.5 rounded-xl text-xs font-mono font-bold text-emerald-400 bg-emerald-950/40 border border-emerald-500/40 hover:bg-emerald-900/40 transition-all"
@@ -349,7 +349,7 @@ function SingleCatalogViewer({ catalog, onBack }: { catalog: CatalogDefinition; 
                   </Link>
                 )}
                 <a
-                  href={`https://wa.me/918766616660?text=Hi%20TakewayLED%2C%20I%20am%20inquiring%20about%20Page%20${currentPage.pageNum}%20(${encodeURIComponent(currentPage.title)})%20from%20the%20${encodeURIComponent(catalog.name)}.`}
+                  href={`https://wa.me/919799700898?text=Hi%20TakewayLED%2C%20I%20am%20inquiring%20about%20Page%20${currentPage.pageNum}%20(${encodeURIComponent(currentPage.title)})%20from%20the%20${encodeURIComponent(catalog.name)}.`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center px-4 py-2.5 rounded-xl text-xs font-mono font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-500/40 hover:bg-emerald-900/40 transition-all"

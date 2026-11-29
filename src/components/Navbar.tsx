@@ -47,12 +47,12 @@ export default function Navbar() {
           </div>
           <div className="flex items-center space-x-3 text-zinc-400 shrink-0">
             <a
-              href="https://wa.me/918766616660"
+              href="https://wa.me/919799700898"
               target="_blank"
               rel="noopener noreferrer"
               className="hidden sm:flex items-center text-emerald-400 hover:text-emerald-300 font-bold"
             >
-              +91 87666 16660
+              +91 97997 00898
             </a>
             <span className="hidden sm:inline-block text-zinc-700">|</span>
             <Link

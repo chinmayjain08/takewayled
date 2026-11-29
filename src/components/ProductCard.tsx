@@ -11,7 +11,7 @@ export default function ProductCard({ product }: ProductCardProps) {
   const whatsappMessage = encodeURIComponent(
     `Hi TakewayLED Team, I am interested in inquiring about "${product.name}" (${product.wattage}, ${product.lumens}, ${product.ip_rating}). Could you share B2B wholesale pricing and dispatch timeline?`
   );
-  const whatsappUrl = `https://wa.me/918766616660?text=${whatsappMessage}`;
+  const whatsappUrl = `https://wa.me/919799700898?text=${whatsappMessage}`;
 
   return (
     <div className="group relative rounded-2xl bg-zinc-900/80 border border-zinc-800 hover:border-cyan-500/50 transition-all duration-300 flex flex-col overflow-hidden hover:shadow-card-glow hover:-translate-y-1">

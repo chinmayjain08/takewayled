@@ -15,6 +15,16 @@ import {
   ShieldCheck,
   Globe,
   Users,
+  Train,
+  Plane,
+  Droplets,
+  Flame,
+  Sun,
+  Layers,
+  Activity,
+  HardHat,
+  Wifi,
+  Wind,
 } from 'lucide-react';
 
 export const metadata = {
@@ -124,6 +134,60 @@ const expertise = [
   { name: 'Waaree Energies', desc: 'Renewable energy project lighting masterplan consulting' },
 ];
 
+const techSectors = [
+  { label: 'BESS Technology', icon: Zap },
+  { label: 'PV Module', icon: Sun },
+  { label: 'EMS Integration', icon: Activity },
+  { label: 'SCADA', icon: Wifi },
+  { label: 'Fire Safety', icon: Flame },
+  { label: 'Solar Pumps', icon: Droplets },
+  { label: 'Solar Motors', icon: Wind },
+  { label: 'Solar Structures', icon: Layers },
+  { label: 'Floating Solar Technology', icon: Sun },
+  { label: 'Flexible Solar Panels', icon: Layers },
+  { label: 'Ground Mounted Solar Arrays', icon: Sun },
+  { label: 'Agrivolatics', icon: Wind },
+];
+
+const infraSectors = [
+  { label: 'Railways', icon: Train },
+  { label: 'Highways (HAM & EPC Mode Projects)', icon: Map },
+  { label: 'Expressways', icon: Map },
+  { label: 'Tunnels', icon: HardHat },
+  { label: 'Aviation', icon: Plane },
+  { label: 'Water Treatment Plants', icon: Droplets },
+  { label: 'Irrigation', icon: Droplets },
+  { label: 'Dams', icon: Building2 },
+  { label: 'Metros (Underground & Elevated)', icon: Train },
+  { label: 'Power & Utilities', icon: Zap },
+  { label: 'Semiconductor Plants', icon: Cpu },
+  { label: 'Thermal & Hydropower Plants', icon: Zap },
+  { label: 'Electrical Works (Shifting & Installations)', icon: Activity },
+  { label: 'Heavy Civil Works', icon: HardHat },
+  { label: 'Precast Structures', icon: Building2 },
+  { label: 'Protection Works', icon: ShieldCheck },
+  { label: 'Airports (All Types of Works)', icon: Plane },
+];
+
+const keyCapabilities = [
+  'Review of designs & drawings for National Highways, bridges, elevated roads, dams and metro projects',
+  'Providing project management teams for railways, highways, metros, dams and water utility projects',
+  'EPC cost calculation for HAM highways, railways, metros, canals and utility projects',
+  'Project cost analysis and cost optimization',
+  'Design resources for civil engineering, structures and ROBs',
+  'Technical and financial project planning',
+  'Cost savings in design and execution',
+  'Financial planning and management throughout the project lifecycle',
+  'Project planning and achievement as per financial targets',
+  'Equipment resources for civil, earthwork, structures, culverts, ROBs and steel structures',
+  'Skilled manpower for civil and heavy steel works',
+  'Resource arrangement and complete project monitoring',
+  'Weekly, monthly and yearly financial progress monitoring',
+  'Project completion as per or before the targeted schedule',
+  'Evaluation and optimization of project transportation costs',
+  'Complete project cost monitoring and financial calculations up to project handover',
+];
+
 export default function ConsultingPage() {
   return (
     <div className="relative overflow-hidden">
@@ -160,7 +224,7 @@ export default function ConsultingPage() {
               <ArrowRight className="w-4 h-4 ml-2" />
             </Link>
             <a
-              href="https://wa.me/918766616660?text=Hi%20TakewayLED%2C%20I%20would%20like%20to%20consult%20an%20engineer%20for%20a%20lighting%20project."
+              href="https://wa.me/919799700898?text=Hi%20TakewayLED%2C%20I%20would%20like%20to%20consult%20an%20engineer%20for%20a%20lighting%20project."
               target="_blank"
               rel="noopener noreferrer"
               className="w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 rounded-xl text-sm font-mono font-semibold text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-emerald-400/50 transition-all duration-300"
@@ -309,6 +373,97 @@ export default function ConsultingPage() {
         </div>
       </section>
 
+      {/* SECTORS OF OPERATION */}
+      <section className="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div className="mb-14 text-center">
+          <div className="text-xs font-mono uppercase tracking-widest text-amber-400 mb-3 flex items-center justify-center">
+            <HardHat className="w-3.5 h-3.5 mr-1.5" />
+            Sectors of Operation
+          </div>
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight font-mono">
+            Where We Work
+          </h2>
+          <p className="mt-3 text-zinc-400 text-sm max-w-2xl mx-auto">
+            We are actively involved across a diverse range of technology verticals and infrastructure sectors — bringing engineering precision and project management excellence to every domain.
+          </p>
+        </div>
+
+        {/* Technology Categories */}
+        <div className="mb-16">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="h-px flex-1 bg-gradient-to-r from-transparent to-cyan-500/40" />
+            <span className="text-xs font-mono uppercase tracking-widest text-cyan-400 px-3 py-1 rounded-full border border-cyan-500/30 bg-cyan-500/5">
+              Technology Verticals
+            </span>
+            <div className="h-px flex-1 bg-gradient-to-l from-transparent to-cyan-500/40" />
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+            {techSectors.map((sector) => {
+              const Icon = sector.icon;
+              return (
+                <div
+                  key={sector.label}
+                  className="glass-panel rounded-xl border border-zinc-800 hover:border-cyan-500/40 p-3 flex flex-col items-center text-center gap-2 transition-all duration-300 group hover:bg-cyan-500/5"
+                >
+                  <div className="w-9 h-9 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center group-hover:bg-cyan-500/20 transition-colors">
+                    <Icon className="w-4 h-4 text-cyan-400" />
+                  </div>
+                  <span className="text-[11px] font-mono text-zinc-300 leading-tight">{sector.label}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Infrastructure Sectors */}
+        <div className="mb-16">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="h-px flex-1 bg-gradient-to-r from-transparent to-amber-500/40" />
+            <span className="text-xs font-mono uppercase tracking-widest text-amber-400 px-3 py-1 rounded-full border border-amber-500/30 bg-amber-500/5">
+              Infrastructure Sectors
+            </span>
+            <div className="h-px flex-1 bg-gradient-to-l from-transparent to-amber-500/40" />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+            {infraSectors.map((sector) => {
+              const Icon = sector.icon;
+              return (
+                <div
+                  key={sector.label}
+                  className="glass-panel rounded-xl border border-zinc-800 hover:border-amber-500/40 p-3.5 flex items-center gap-3 transition-all duration-300 group hover:bg-amber-500/5"
+                >
+                  <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0 group-hover:bg-amber-500/20 transition-colors">
+                    <Icon className="w-4 h-4 text-amber-400" />
+                  </div>
+                  <span className="text-xs font-mono text-zinc-300 leading-tight">{sector.label}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Key Capabilities */}
+        <div>
+          <div className="flex items-center gap-3 mb-6">
+            <div className="h-px flex-1 bg-gradient-to-r from-transparent to-emerald-500/40" />
+            <span className="text-xs font-mono uppercase tracking-widest text-emerald-400 px-3 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/5">
+              Key Services & Capabilities
+            </span>
+            <div className="h-px flex-1 bg-gradient-to-l from-transparent to-emerald-500/40" />
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {keyCapabilities.map((cap, i) => (
+              <div key={i} className="flex items-start gap-3 glass-panel rounded-xl border border-zinc-800 p-4 hover:border-emerald-500/30 transition-all duration-300">
+                <div className="w-6 h-6 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0 mt-0.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                </div>
+                <span className="text-xs font-mono text-zinc-300 leading-relaxed">{cap}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* PROCESS STEPS */}
       <section className="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="mb-14 text-center">
@@ -369,13 +524,13 @@ export default function ConsultingPage() {
               Book Project Consultation
             </Link>
             <a
-              href="https://wa.me/918766616660?text=Hi%20TakewayLED%2C%20I%20would%20like%20to%20consult%20an%20engineer%20for%20a%20lighting%20project."
+              href="https://wa.me/919799700898?text=Hi%20TakewayLED%2C%20I%20would%20like%20to%20consult%20an%20engineer%20for%20a%20lighting%20project."
               target="_blank"
               rel="noopener noreferrer"
               className="w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 rounded-xl text-sm font-mono font-semibold text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-emerald-400/50 transition-all"
             >
               <MessageCircle className="w-4 h-4 mr-2 text-emerald-400" />
-              WhatsApp: +91 87666 16660
+              WhatsApp: +91 97997 00898
             </a>
           </div>
         </div>
