@@ -1,19 +1,7 @@
 // Verified 2026 TAKEWAY Solar Catalogue Product Models & Variants
 // Mapped 1:1 with authentic catalogue specifications and engineering parameters.
 
-export interface ProductVariant {
-  model: string;
-  name: string;
-  wattage: string;
-  capacity: string;
-  dimensions?: string;
-  ledSpec?: string;
-  solarPanel?: string;
-  battery?: string;
-  outputs?: string;
-  specialFeature?: string;
-  image_url?: string;
-}
+import type { ProductVariant } from '@/types/product';
 
 export const PRODUCT_VARIANTS: Record<string, ProductVariant[]> = {
   "takeway-abs-solar-inverter-1200w": [

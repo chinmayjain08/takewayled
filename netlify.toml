@@ -7,3 +7,11 @@
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
+
+# Remote photos the image service may resize. Keep in step with src/lib/imageLoader.ts.
+[images]
+  remote_images = [
+    "https://[a-z0-9-]+\\.supabase\\.co/storage/v1/object/public/.*",
+    "https://images\\.unsplash\\.com/.*",
+    "https://catalog\\.wlimg\\.com/.*"
+  ]

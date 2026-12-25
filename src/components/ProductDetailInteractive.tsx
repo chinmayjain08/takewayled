@@ -3,8 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Product } from '@/types/product';
-import { ProductVariant } from '@/data/productVariants';
+import { Product, ProductVariant } from '@/types/product';
 import {
   Zap,
   Droplets,
@@ -23,6 +22,7 @@ import {
   RotateCcw,
   X,
   FileText,
+  Send,
   Image as ImageIcon
 } from 'lucide-react';
 
@@ -50,6 +50,14 @@ export default function ProductDetailInteractive({
   const activeWattage = currentVariant?.wattage || product.wattage;
   const activeCapacity = currentVariant?.capacity || product.lumens;
   const activeImage = currentVariant?.image_url || product.image_url;
+
+  // Only show battery and weatherproofing claims on products they apply to
+  const isSolar = /solar/i.test(product.category) || !!currentVariant?.battery;
+  const isWeatherproof = Number(product.ip_rating?.match(/IP(\d{2})/i)?.[1] || 0) >= 65;
+
+  const quoteParams = new URLSearchParams({ product: product.name, category: product.category });
+  if (currentVariant) quoteParams.set('model', `${currentVariant.model} (${currentVariant.wattage})`);
+  const quoteUrl = `/contact?${quoteParams.toString()}#quote`;
 
   // Extract catalog page and high-res image across all 5 catalogues
   let catalogPageImg: string | null = null;
@@ -106,19 +114,19 @@ export default function ProductDetailInteractive({
   return (
     <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
       {/* Breadcrumb Navigation */}
-      <div className="mb-6 flex items-center space-x-2 text-xs font-mono text-zinc-400">
-        <Link href="/" className="hover:text-cyan-400 transition-colors">Home</Link>
+      <div className="mb-6 flex items-center space-x-2 text-xs font-mono text-slate-500 dark:text-zinc-400">
+        <Link href="/" className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">Home</Link>
         <span>/</span>
-        <Link href="/products" className="hover:text-cyan-400 transition-colors">Products</Link>
+        <Link href="/products" className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">Products</Link>
         <span>/</span>
         <Link
           href={`/products?category=${encodeURIComponent(product.category)}`}
-          className="hover:text-cyan-400 transition-colors"
+          className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
         >
           {product.category}
         </Link>
         <span>/</span>
-        <span className="text-zinc-200 truncate max-w-xs">{product.name}</span>
+        <span className="text-slate-900 dark:text-zinc-200 truncate max-w-xs">{product.name}</span>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
@@ -126,7 +134,7 @@ export default function ProductDetailInteractive({
         <div className="lg:col-span-6 space-y-4">
           <div
             onClick={() => openLightbox('product')}
-            className="group relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-zinc-950 border border-zinc-800 shadow-2xl transition-all duration-300 cursor-zoom-in hover:border-cyan-500/50"
+            className="group relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-slate-100 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 shadow-lg dark:shadow-2xl transition-all duration-300 cursor-zoom-in hover:border-cyan-500/50"
             title="Click to view enlarged high-res photo / catalog drawing"
           >
             <Image
@@ -140,11 +148,11 @@ export default function ProductDetailInteractive({
 
             {/* Badges Overlay */}
             <div className="absolute top-4 left-4 flex flex-wrap gap-2 pointer-events-none">
-              <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-zinc-950/80 border border-zinc-700 text-cyan-400 backdrop-blur-md">
+              <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-white/90 dark:bg-zinc-950/80 border border-slate-200 dark:border-zinc-700 text-cyan-700 dark:text-cyan-400 backdrop-blur-md">
                 {product.category}
               </span>
-              <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-zinc-950/80 border border-cyan-500/50 text-cyan-300 backdrop-blur-md flex items-center">
-                <Droplets className="w-3.5 h-3.5 mr-1 text-cyan-400" />
+              <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-white/90 dark:bg-zinc-950/80 border border-cyan-500/50 text-cyan-700 dark:text-cyan-300 backdrop-blur-md flex items-center">
+                <Droplets className="w-3.5 h-3.5 mr-1 text-cyan-600 dark:text-cyan-400" />
                 {product.ip_rating || 'IP65 / IP66'}
               </span>
             </div>
@@ -153,26 +161,26 @@ export default function ProductDetailInteractive({
             <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
               <span className="px-4 py-2 rounded-xl text-xs font-mono font-bold text-zinc-950 bg-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.6)] flex items-center transform translate-y-2 group-hover:translate-y-0 transition-transform">
                 <Maximize2 className="w-4 h-4 mr-2" />
-                Click to Zoom & Inspect Catalog Drawing
+                Click to Zoom &amp; Inspect Catalog Drawing
               </span>
             </div>
 
             {hasVariants && variants.length > 1 && (
-              <div className="absolute bottom-4 right-4 px-3 py-1 rounded-lg text-[11px] font-mono bg-zinc-950/90 border border-amber-500/50 text-amber-300 backdrop-blur-md flex items-center shadow-lg pointer-events-none">
-                <Sparkles className="w-3.5 h-3.5 mr-1.5 text-amber-400" />
+              <div className="absolute bottom-4 right-4 px-3 py-1 rounded-lg text-[11px] font-mono bg-white/95 dark:bg-zinc-950/90 border border-amber-500/50 text-amber-700 dark:text-amber-300 backdrop-blur-md flex items-center shadow-lg pointer-events-none">
+                <Sparkles className="w-3.5 h-3.5 mr-1.5 text-amber-600 dark:text-amber-400" />
                 Active Model: {activeModel}
               </div>
             )}
           </div>
 
           {/* Quick Enlarge & Catalog Preview Toggle Bar */}
-          <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-zinc-950/60 border border-zinc-800 text-xs font-mono">
+          <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-100 dark:bg-zinc-950/60 border border-slate-200 dark:border-zinc-800 text-xs font-mono">
             <button
               type="button"
               onClick={() => openLightbox('product')}
-              className="flex-1 py-2 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-cyan-300 border border-zinc-800 hover:border-cyan-500/40 transition-colors flex items-center justify-center"
+              className="flex-1 py-2 px-3 rounded-lg bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-300 hover:text-cyan-600 dark:hover:text-cyan-300 border border-slate-200 dark:border-zinc-800 hover:border-cyan-500/40 transition-colors flex items-center justify-center"
             >
-              <Maximize2 className="w-3.5 h-3.5 mr-1.5 text-cyan-400" />
+              <Maximize2 className="w-3.5 h-3.5 mr-1.5 text-cyan-600 dark:text-cyan-400" />
               Zoom Photo
             </button>
 
@@ -180,9 +188,9 @@ export default function ProductDetailInteractive({
               <button
                 type="button"
                 onClick={() => openLightbox('catalog')}
-                className="flex-1 py-2 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-amber-300 border border-zinc-800 hover:border-amber-500/40 transition-colors flex items-center justify-center"
+                className="flex-1 py-2 px-3 rounded-lg bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-300 hover:text-amber-600 dark:hover:text-amber-300 border border-slate-200 dark:border-zinc-800 hover:border-amber-500/40 transition-colors flex items-center justify-center"
               >
-                <FileText className="w-3.5 h-3.5 mr-1.5 text-amber-400" />
+                <FileText className="w-3.5 h-3.5 mr-1.5 text-amber-600 dark:text-amber-400" />
                 Enlarge Catalog Page {catalogPageNum}
               </button>
             )}
@@ -190,49 +198,64 @@ export default function ProductDetailInteractive({
 
           {/* Quick Quality Assurance Highlights */}
           <div className="grid grid-cols-3 gap-3 text-center">
-            <div className="glass-panel p-3 rounded-xl border border-zinc-800">
-              <div className="text-cyan-400 font-mono font-bold text-xs">3-YEAR</div>
-              <div className="text-[10px] text-zinc-400 font-mono mt-0.5">Warranty Included</div>
+            <div className="glass-panel p-3 rounded-xl border border-slate-200 dark:border-zinc-800">
+              <div className="text-cyan-600 dark:text-cyan-400 font-mono font-bold text-xs">3-YEAR</div>
+              <div className="text-[10px] text-slate-500 dark:text-zinc-400 font-mono mt-0.5">Warranty Included</div>
             </div>
-            <div className="glass-panel p-3 rounded-xl border border-zinc-800">
-              <div className="text-amber-400 font-mono font-bold text-xs">A-GRADE MONO</div>
-              <div className="text-[10px] text-zinc-400 font-mono mt-0.5">Solar PV Tech</div>
+            {isSolar ? (
+              <>
+            <div className="glass-panel p-3 rounded-xl border border-slate-200 dark:border-zinc-800">
+              <div className="text-amber-600 dark:text-amber-400 font-mono font-bold text-xs">A-GRADE MONO</div>
+              <div className="text-[10px] text-slate-500 dark:text-zinc-400 font-mono mt-0.5">Solar PV Tech</div>
             </div>
-            <div className="glass-panel p-3 rounded-xl border border-zinc-800">
-              <div className="text-emerald-400 font-mono font-bold text-xs">LiFePO4</div>
-              <div className="text-[10px] text-zinc-400 font-mono mt-0.5">High-Cycle Cells</div>
+            <div className="glass-panel p-3 rounded-xl border border-slate-200 dark:border-zinc-800">
+              <div className="text-emerald-600 dark:text-emerald-400 font-mono font-bold text-xs">LiFePO4</div>
+              <div className="text-[10px] text-slate-500 dark:text-zinc-400 font-mono mt-0.5">High-Cycle Cells</div>
             </div>
+              </>
+            ) : (
+              <>
+            <div className="glass-panel p-3 rounded-xl border border-slate-200 dark:border-zinc-800">
+              <div className="text-amber-600 dark:text-amber-400 font-mono font-bold text-xs">{product.ip_rating}</div>
+              <div className="text-[10px] text-slate-500 dark:text-zinc-400 font-mono mt-0.5">Ingress Rating</div>
+            </div>
+            <div className="glass-panel p-3 rounded-xl border border-slate-200 dark:border-zinc-800">
+              <div className="text-emerald-600 dark:text-emerald-400 font-mono font-bold text-xs">JAIPUR</div>
+              <div className="text-[10px] text-slate-500 dark:text-zinc-400 font-mono mt-0.5">Factory Direct</div>
+            </div>
+              </>
+            )}
           </div>
         </div>
 
         {/* Right Column: Title, Interactive Variants & Specs */}
         <div className="lg:col-span-6 space-y-6">
           <div>
-            <div className="text-xs font-mono text-cyan-400 uppercase tracking-wider mb-2 flex items-center">
+            <div className="text-xs font-mono text-cyan-600 dark:text-cyan-400 uppercase tracking-wider mb-2 flex items-center">
               <span>Factory Spec Luminaire Series</span>
               {hasVariants && variants.length > 1 && (
-                <span className="ml-2 px-2 py-0.5 rounded bg-cyan-950/80 border border-cyan-800 text-[10px] text-cyan-300 font-bold">
+                <span className="ml-2 px-2 py-0.5 rounded bg-cyan-50 dark:bg-cyan-950/80 border border-cyan-300 dark:border-cyan-800 text-[10px] text-cyan-700 dark:text-cyan-300 font-bold">
                   {variants.length} Models Available
                 </span>
               )}
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white font-mono tracking-tight leading-snug">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white font-mono tracking-tight leading-snug">
               {product.name}
             </h1>
-            <p className="mt-3 text-sm text-zinc-300 leading-relaxed font-sans">
+            <p className="mt-3 text-sm text-slate-600 dark:text-zinc-300 leading-relaxed font-sans">
               {product.description}
             </p>
           </div>
 
           {/* Interactive Variant Selection Pills (If multiple models exist) */}
           {hasVariants && variants.length > 1 && (
-            <div className="p-4 rounded-2xl bg-zinc-950/80 border border-cyan-500/30 shadow-[0_0_25px_rgba(6,182,212,0.1)] space-y-3">
+            <div className="p-4 rounded-2xl bg-slate-100/80 dark:bg-zinc-950/80 border border-cyan-500/30 shadow-[0_0_25px_rgba(6,182,212,0.08)] space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-400 flex items-center">
-                  <Cpu className="w-3.5 h-3.5 mr-1.5 text-cyan-400" />
+                <span className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-400 flex items-center">
+                  <Cpu className="w-3.5 h-3.5 mr-1.5 text-cyan-600 dark:text-cyan-400" />
                   Select Model / Wattage Variant:
                 </span>
-                <span className="text-[11px] font-mono text-zinc-400">
+                <span className="text-[11px] font-mono text-slate-500 dark:text-zinc-400">
                   Click to switch live parameters
                 </span>
               </div>
@@ -247,21 +270,21 @@ export default function ProductDetailInteractive({
                       onClick={() => setSelectedIdx(i)}
                       className={`text-left p-3 rounded-xl border transition-all duration-200 flex flex-col justify-between ${
                         isSelected
-                          ? 'bg-cyan-950/50 border-cyan-400 text-white shadow-[0_0_15px_rgba(6,182,212,0.25)] ring-1 ring-cyan-400'
-                          : 'bg-zinc-900/60 border-zinc-800 text-zinc-300 hover:border-zinc-600 hover:bg-zinc-900'
+                          ? 'bg-cyan-50 dark:bg-cyan-950/50 border-cyan-500 dark:border-cyan-400 text-slate-900 dark:text-white shadow-[0_0_15px_rgba(6,182,212,0.2)] ring-1 ring-cyan-500 dark:ring-cyan-400'
+                          : 'bg-white dark:bg-zinc-900/60 border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-300 hover:border-slate-400 dark:hover:border-zinc-600 hover:bg-slate-50 dark:hover:bg-zinc-900'
                       }`}
                     >
                       <div className="flex items-center justify-between w-full mb-1">
-                        <span className={`text-xs font-mono font-bold ${isSelected ? 'text-cyan-300' : 'text-zinc-200'}`}>
+                        <span className={`text-xs font-mono font-bold ${isSelected ? 'text-cyan-700 dark:text-cyan-300' : 'text-slate-800 dark:text-zinc-200'}`}>
                           {v.model}
                         </span>
                         {isSelected && (
-                          <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
+                          <span className="w-2 h-2 rounded-full bg-cyan-500 dark:bg-cyan-400 animate-pulse" />
                         )}
                       </div>
                       <div className="flex items-center justify-between text-[11px] font-mono">
-                        <span className="text-amber-400 font-semibold">{v.wattage}</span>
-                        <span className="text-zinc-400">{v.capacity}</span>
+                        <span className="text-amber-600 dark:text-amber-400 font-semibold">{v.wattage}</span>
+                        <span className="text-slate-500 dark:text-zinc-400">{v.capacity}</span>
                       </div>
                     </button>
                   );
@@ -272,44 +295,51 @@ export default function ProductDetailInteractive({
 
           {/* Dynamic Core Spec Badges */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            <div className="p-3.5 rounded-xl bg-zinc-900 border border-zinc-800 transition-colors">
-              <div className="text-[10px] font-mono uppercase text-zinc-400 flex items-center">
-                <Zap className="w-3.5 h-3.5 text-amber-400 mr-1" />
+            <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 transition-colors shadow-sm dark:shadow-none">
+              <div className="text-[10px] font-mono uppercase text-slate-500 dark:text-zinc-400 flex items-center">
+                <Zap className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 mr-1" />
                 Selected Power
               </div>
-              <div className="text-base font-bold font-mono text-white mt-1">
+              <div className="text-base font-bold font-mono text-slate-900 dark:text-white mt-1">
                 {activeWattage}
               </div>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-zinc-900 border border-zinc-800 transition-colors">
-              <div className="text-[10px] font-mono uppercase text-zinc-400 flex items-center">
-                <Gauge className="w-3.5 h-3.5 text-cyan-400 mr-1" />
+            <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 transition-colors shadow-sm dark:shadow-none">
+              <div className="text-[10px] font-mono uppercase text-slate-500 dark:text-zinc-400 flex items-center">
+                <Gauge className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 mr-1" />
                 Battery / Flux
               </div>
-              <div className="text-base font-bold font-mono text-white mt-1">
+              <div className="text-base font-bold font-mono text-slate-900 dark:text-white mt-1">
                 {activeCapacity}
               </div>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-zinc-900 border border-zinc-800 transition-colors">
-              <div className="text-[10px] font-mono uppercase text-zinc-400 flex items-center">
-                <Droplets className="w-3.5 h-3.5 text-cyan-400 mr-1" />
+            <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 transition-colors shadow-sm dark:shadow-none">
+              <div className="text-[10px] font-mono uppercase text-slate-500 dark:text-zinc-400 flex items-center">
+                <Droplets className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 mr-1" />
                 Ingress Protection
               </div>
-              <div className="text-base font-bold font-mono text-white mt-1">
+              <div className="text-base font-bold font-mono text-slate-900 dark:text-white mt-1">
                 {product.ip_rating || 'IP65 / IP66'}
               </div>
             </div>
           </div>
 
           {/* WhatsApp & Catalog Action Buttons */}
-          <div className="pt-2 flex flex-col sm:flex-row gap-3">
+          <Link
+            href={quoteUrl}
+            className="w-full inline-flex items-center justify-center py-4 px-6 rounded-xl text-sm font-mono font-bold text-white dark:text-zinc-950 bg-cyan-600 hover:bg-cyan-500 dark:bg-cyan-400 dark:hover:bg-cyan-300 shadow-cyan-glow transition-all"
+          >
+            <Send className="w-4 h-4 mr-2" />
+            Request a Quotation
+          </Link>
+          <div className="flex flex-col sm:flex-row gap-3">
             <a
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 inline-flex items-center justify-center py-4 px-6 rounded-xl text-sm font-mono font-bold text-zinc-950 bg-emerald-400 hover:bg-emerald-300 shadow-[0_0_20px_rgba(52,211,153,0.3)] transition-all duration-200"
+              className="flex-1 inline-flex items-center justify-center py-4 px-6 rounded-xl text-sm font-mono font-bold text-white dark:text-zinc-950 bg-emerald-600 hover:bg-emerald-500 dark:bg-emerald-400 dark:hover:bg-emerald-300 shadow-[0_0_20px_rgba(52,211,153,0.25)] transition-all duration-200"
             >
               <MessageCircle className="w-5 h-5 mr-2" />
               {currentVariant ? `Inquire for ${currentVariant.model}` : 'Inquire via WhatsApp (Wholesale)'}
@@ -319,17 +349,17 @@ export default function ProductDetailInteractive({
               <button
                 type="button"
                 onClick={() => openLightbox('catalog')}
-                className="inline-flex items-center justify-center py-4 px-6 rounded-xl text-sm font-mono font-semibold text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-amber-400/60 transition-colors"
+                className="inline-flex items-center justify-center py-4 px-6 rounded-xl text-sm font-mono font-semibold text-slate-900 dark:text-white bg-white dark:bg-zinc-900 hover:bg-slate-100 dark:hover:bg-zinc-800 border border-slate-300 dark:border-zinc-700 hover:border-amber-500 dark:hover:border-amber-400/60 transition-colors"
               >
-                <Maximize2 className="w-4 h-4 mr-2 text-amber-400" />
+                <Maximize2 className="w-4 h-4 mr-2 text-amber-600 dark:text-amber-400" />
                 Inspect Catalog (Page {catalogPageNum})
               </button>
             ) : product.catalog_pdf_url ? (
               <Link
                 href={product.catalog_pdf_url}
-                className="inline-flex items-center justify-center py-4 px-6 rounded-xl text-sm font-mono font-semibold text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-amber-400/60 transition-colors"
+                className="inline-flex items-center justify-center py-4 px-6 rounded-xl text-sm font-mono font-semibold text-slate-900 dark:text-white bg-white dark:bg-zinc-900 hover:bg-slate-100 dark:hover:bg-zinc-800 border border-slate-300 dark:border-zinc-700 hover:border-amber-500 dark:hover:border-amber-400/60 transition-colors"
               >
-                <Download className="w-4 h-4 mr-2 text-amber-400" />
+                <Download className="w-4 h-4 mr-2 text-amber-600 dark:text-amber-400" />
                 Download Catalog PDF
               </Link>
             ) : null}
@@ -337,103 +367,107 @@ export default function ProductDetailInteractive({
 
           {/* Dynamic Specifications Matrix Table */}
           <div className="pt-4 space-y-3">
-            <div className="flex items-center justify-between border-b border-zinc-800 pb-2">
-              <h3 className="text-xs font-mono uppercase tracking-wider text-white font-bold flex items-center">
-                <ShieldCheck className="w-4 h-4 text-emerald-400 mr-1.5" />
-                Verified Solar Engineering Parameters
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 pb-2">
+              <h3 className="text-xs font-mono uppercase tracking-wider text-slate-900 dark:text-white font-bold flex items-center">
+                <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 mr-1.5" />
+                Technical Specifications
               </h3>
-              <span className="text-[10px] font-mono text-cyan-400 bg-cyan-950/60 border border-cyan-800/60 px-2 py-0.5 rounded">
+              <span className="text-[10px] font-mono text-cyan-700 dark:text-cyan-400 bg-cyan-50 dark:bg-cyan-950/60 border border-cyan-300 dark:border-cyan-800/60 px-2 py-0.5 rounded">
                 Model: {activeModel}
               </span>
             </div>
 
-            <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 overflow-hidden divide-y divide-zinc-800/80 text-xs font-mono">
-              <div className="flex justify-between py-2.5 px-4">
-                <span className="text-zinc-400">Catalogue Series</span>
-                <span className="text-cyan-400 font-bold">{product.name}</span>
+            <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950/70 overflow-hidden divide-y divide-slate-200 dark:divide-zinc-800/80 text-xs font-mono shadow-sm dark:shadow-none">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 py-2.5 px-4">
+                <span className="text-slate-500 dark:text-zinc-400 shrink-0">Catalogue Series</span>
+                <span className="text-cyan-700 dark:text-cyan-400 font-bold sm:text-right break-words">{product.name}</span>
               </div>
-              <div className="flex justify-between py-2.5 px-4">
-                <span className="text-zinc-400">Selected Model Code</span>
-                <span className="text-amber-400 font-bold">{activeModel}</span>
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 py-2.5 px-4">
+                <span className="text-slate-500 dark:text-zinc-400 shrink-0">Selected Model Code</span>
+                <span className="text-amber-600 dark:text-amber-400 font-bold sm:text-right break-words">{activeModel}</span>
               </div>
-              <div className="flex justify-between py-2.5 px-4">
-                <span className="text-zinc-400">Rated Output / Power</span>
-                <span className="text-amber-300 font-bold">{activeWattage}</span>
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 py-2.5 px-4">
+                <span className="text-slate-500 dark:text-zinc-400 shrink-0">Rated Output / Power</span>
+                <span className="text-amber-700 dark:text-amber-300 font-bold sm:text-right break-words">{activeWattage}</span>
               </div>
-              <div className="flex justify-between py-2.5 px-4">
-                <span className="text-zinc-400">Battery / Luminous Capacity</span>
-                <span className="text-zinc-200">{activeCapacity}</span>
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 py-2.5 px-4">
+                <span className="text-slate-500 dark:text-zinc-400 shrink-0">Battery / Luminous Capacity</span>
+                <span className="text-slate-800 dark:text-zinc-200 sm:text-right break-words">{activeCapacity}</span>
               </div>
               {currentVariant?.dimensions && (
-                <div className="flex justify-between py-2.5 px-4">
-                  <span className="text-zinc-400">Physical Dimensions</span>
-                  <span className="text-zinc-200">{currentVariant.dimensions}</span>
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 py-2.5 px-4">
+                  <span className="text-slate-500 dark:text-zinc-400 shrink-0">Physical Dimensions</span>
+                  <span className="text-slate-800 dark:text-zinc-200 sm:text-right break-words">{currentVariant.dimensions}</span>
                 </div>
               )}
               {currentVariant?.solarPanel && (
-                <div className="flex justify-between py-2.5 px-4">
-                  <span className="text-zinc-400">Solar PV Module Specification</span>
-                  <span className="text-zinc-200">{currentVariant.solarPanel}</span>
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 py-2.5 px-4">
+                  <span className="text-slate-500 dark:text-zinc-400 shrink-0">Solar PV Module Specification</span>
+                  <span className="text-slate-800 dark:text-zinc-200 sm:text-right break-words">{currentVariant.solarPanel}</span>
                 </div>
               )}
               {currentVariant?.battery && (
-                <div className="flex justify-between py-2.5 px-4">
-                  <span className="text-zinc-400">Battery Bank Specification</span>
-                  <span className="text-zinc-200">{currentVariant.battery}</span>
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 py-2.5 px-4">
+                  <span className="text-slate-500 dark:text-zinc-400 shrink-0">Battery Bank Specification</span>
+                  <span className="text-slate-800 dark:text-zinc-200 sm:text-right break-words">{currentVariant.battery}</span>
                 </div>
               )}
               {currentVariant?.ledSpec && (
-                <div className="flex justify-between py-2.5 px-4">
-                  <span className="text-zinc-400">LED Array / Optics</span>
-                  <span className="text-zinc-200">{currentVariant.ledSpec}</span>
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 py-2.5 px-4">
+                  <span className="text-slate-500 dark:text-zinc-400 shrink-0">LED Array / Optics</span>
+                  <span className="text-slate-800 dark:text-zinc-200 sm:text-right break-words">{currentVariant.ledSpec}</span>
                 </div>
               )}
               {currentVariant?.outputs && (
-                <div className="flex justify-between py-2.5 px-4">
-                  <span className="text-zinc-400">Output Sockets & Ports</span>
-                  <span className="text-zinc-200">{currentVariant.outputs}</span>
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 py-2.5 px-4">
+                  <span className="text-slate-500 dark:text-zinc-400 shrink-0">Output Sockets &amp; Ports</span>
+                  <span className="text-slate-800 dark:text-zinc-200 sm:text-right break-words">{currentVariant.outputs}</span>
                 </div>
               )}
               {currentVariant?.specialFeature && (
-                <div className="flex justify-between py-2.5 px-4">
-                  <span className="text-zinc-400">Engineering Highlights</span>
-                  <span className="text-zinc-200">{currentVariant.specialFeature}</span>
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 py-2.5 px-4">
+                  <span className="text-slate-500 dark:text-zinc-400 shrink-0">Engineering Highlights</span>
+                  <span className="text-slate-800 dark:text-zinc-200 sm:text-right break-words">{currentVariant.specialFeature}</span>
                 </div>
               )}
-              <div className="flex justify-between py-2.5 px-4">
-                <span className="text-zinc-400">Ingress Protection</span>
-                <span className="text-emerald-400 font-bold">{product.ip_rating} (All-Weather Rated)</span>
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 py-2.5 px-4">
+                <span className="text-slate-500 dark:text-zinc-400 shrink-0">Ingress Protection</span>
+                <span className="text-emerald-600 dark:text-emerald-400 font-bold sm:text-right break-words">{product.ip_rating}{isWeatherproof && ' (All-Weather Rated)'}</span>
               </div>
-              <div className="flex justify-between py-2.5 px-4">
-                <span className="text-zinc-400">Battery Chemistry</span>
-                <span className="text-zinc-200">High-Cycle LiFePO4 Lithium Iron Phosphate (2000+ Cycles)</span>
+              {isSolar && (
+                <>
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 py-2.5 px-4">
+                <span className="text-slate-500 dark:text-zinc-400 shrink-0">Battery Chemistry</span>
+                <span className="text-slate-800 dark:text-zinc-200 sm:text-right break-words">High-Cycle LiFePO4 Lithium Iron Phosphate (2000+ Cycles)</span>
               </div>
-              <div className="flex justify-between py-2.5 px-4">
-                <span className="text-zinc-400">Autonomous Reserve</span>
-                <span className="text-zinc-200">2 to 3 Consecutive Rainy / Overcast Days Backup</span>
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 py-2.5 px-4">
+                <span className="text-slate-500 dark:text-zinc-400 shrink-0">Autonomous Reserve</span>
+                <span className="text-slate-800 dark:text-zinc-200 sm:text-right break-words">2 to 3 Consecutive Rainy / Overcast Days Backup</span>
               </div>
-              <div className="flex justify-between py-2.5 px-4">
-                <span className="text-zinc-400">Operating Temperature</span>
-                <span className="text-zinc-200">-20°C to +60°C Extreme Industrial Range</span>
+                </>
+              )}
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 py-2.5 px-4">
+                <span className="text-slate-500 dark:text-zinc-400 shrink-0">Operating Temperature</span>
+                <span className="text-slate-800 dark:text-zinc-200 sm:text-right break-words">-20°C to +60°C Extreme Industrial Range</span>
               </div>
             </div>
 
             {/* Direct Verification with Catalogue Page */}
             {catalogPageImg && (
-              <div className="mt-4 p-4 rounded-xl border border-zinc-800 bg-zinc-900/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div className="mt-4 p-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div className="space-y-0.5">
-                  <div className="text-xs font-mono font-bold text-white flex items-center">
-                    <Layers className="w-3.5 h-3.5 text-cyan-400 mr-1.5" />
-                    Complete Model Drawings & Dimensional Specs
+                  <div className="text-xs font-mono font-bold text-slate-900 dark:text-white flex items-center">
+                    <Layers className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 mr-1.5" />
+                    Complete Model Drawings &amp; Dimensional Specs
                   </div>
-                  <p className="text-[11px] text-zinc-400">
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">
                     View every variant, mechanical drawing, and photometric curve directly in the 2026 TAKEWAY Solar Catalogue.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => openLightbox('catalog')}
-                  className="shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-cyan-400 text-zinc-950 hover:bg-cyan-300 transition-colors flex items-center"
+                  className="shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-cyan-600 hover:bg-cyan-500 dark:bg-cyan-400 dark:hover:bg-cyan-300 text-white dark:text-zinc-950 transition-colors flex items-center"
                 >
                   <Maximize2 className="w-3.5 h-3.5 mr-1.5" />
                   Inspect Catalog Page →
@@ -445,10 +479,10 @@ export default function ProductDetailInteractive({
       </div>
 
       {/* Back button */}
-      <div className="mt-12 pt-6 border-t border-zinc-800">
+      <div className="mt-12 pt-6 border-t border-slate-200 dark:border-zinc-800">
         <Link
           href="/products"
-          className="inline-flex items-center text-xs font-mono text-zinc-400 hover:text-cyan-400 transition-colors"
+          className="inline-flex items-center text-xs font-mono text-slate-500 dark:text-zinc-400 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
         >
           <ArrowLeft className="w-4 h-4 mr-1.5" />
           Back to Complete Product Catalog

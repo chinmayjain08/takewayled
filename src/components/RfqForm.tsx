@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { submitRfq } from '@/app/actions/product-actions';
+import { submitRfq } from '@/app/actions/rfq-actions';
 import { Send, CheckCircle2, MessageCircle, AlertCircle, Clock, ShieldCheck, Sparkles } from 'lucide-react';
 
 export default function RfqForm() {
@@ -10,6 +10,12 @@ export default function RfqForm() {
   const inquiryType = searchParams.get('type');
   const isConsulting = inquiryType === 'consulting';
   const isProcurement = inquiryType === 'procurement';
+
+  // Filled in when the visitor arrives from a product page
+  const product = (searchParams.get('product') || '').slice(0, 200);
+  const model = (searchParams.get('model') || '').slice(0, 100);
+  const productCategory = product ? (searchParams.get('category') || '').slice(0, 120) : '';
+  const productDetails = product ? `Product: ${product}${model ? `\nModel: ${model}` : ''}\n` : '';
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -25,18 +31,18 @@ export default function RfqForm() {
     setError('');
 
     const formData = new FormData(e.currentTarget);
-    const res = await submitRfq(formData);
+    const res = await submitRfq(formData).catch(() => null);
 
     setLoading(false);
 
-    if (res.success && res.rfq) {
+    if (res?.success) {
       setSubmittedRfq({
         id: res.rfq.id,
         company_name: res.rfq.company_name,
-        whatsappUrl: res.whatsappUrl || '',
+        whatsappUrl: res.whatsappUrl,
       });
     } else {
-      setError(res.error || 'Failed to submit inquiry. Please try again or message via WhatsApp.');
+      setError(res?.error || 'Failed to submit inquiry. Please try again or message via WhatsApp.');
     }
   };
 
@@ -64,7 +70,9 @@ export default function RfqForm() {
     ? 'Specify product models, estimated quantities, destination port / country, preferred trade terms (FOB Jaipur / CIF destination), and voltage requirements...'
     : 'Specify mounting height, lux requirement, target CCT (3000K/4000K/5700K), driver preference (Mean Well/Inventronics), delivery location...';
 
-  const defaultCategory = isConsulting
+  const defaultCategory = productCategory
+    ? productCategory
+    : isConsulting
     ? 'Engineering Consulting & Dialux'
     : isProcurement
     ? 'International Export & OEM'
@@ -79,20 +87,20 @@ export default function RfqForm() {
   if (submittedRfq) {
     return (
       <div className="glass-panel p-8 sm:p-10 rounded-2xl border border-emerald-500/40 space-y-6 text-center animate-in fade-in duration-300">
-        <div className="w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-400 flex items-center justify-center mx-auto text-emerald-400 shadow-[0_0_25px_rgba(52,211,153,0.3)]">
+        <div className="w-16 h-16 rounded-2xl bg-emerald-500/15 dark:bg-emerald-500/20 border border-emerald-500 dark:border-emerald-400 flex items-center justify-center mx-auto text-emerald-600 dark:text-emerald-400 shadow-[0_0_25px_rgba(52,211,153,0.25)]">
           <CheckCircle2 className="w-8 h-8" />
         </div>
 
         <div>
-          <span className="text-xs font-mono text-emerald-400 uppercase tracking-widest font-bold">
+          <span className="text-xs font-mono text-emerald-600 dark:text-emerald-400 uppercase tracking-widest font-bold">
             {isConsulting ? 'Consultation Request Registered' : isProcurement ? 'Export Inquiry Registered' : 'RFQ Received & Registered'}
           </span>
-          <h3 className="text-xl sm:text-2xl font-bold font-mono text-white mt-1">
+          <h3 className="text-xl sm:text-2xl font-bold font-mono text-slate-900 dark:text-white mt-1">
             Thank you, {submittedRfq.company_name}!
           </h3>
-          <p className="mt-2 text-xs sm:text-sm text-zinc-300 font-sans max-w-md mx-auto leading-relaxed">
+          <p className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-zinc-300 font-sans max-w-md mx-auto leading-relaxed">
             Your inquiry has been recorded under reference{' '}
-            <code className="text-cyan-400 font-mono font-bold bg-zinc-900 px-2 py-0.5 rounded">
+            <code className="text-cyan-700 dark:text-cyan-400 font-mono font-bold bg-slate-100 dark:bg-zinc-900 px-2 py-0.5 rounded">
               #{submittedRfq.id.slice(0, 8).toUpperCase()}
             </code>
             . Our {isProcurement ? 'international export desk' : 'engineering team'} will review your requirements.
@@ -104,7 +112,7 @@ export default function RfqForm() {
             href={submittedRfq.whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center px-6 py-3.5 rounded-xl text-xs font-mono font-bold text-zinc-950 bg-emerald-400 hover:bg-emerald-300 shadow-[0_0_15px_rgba(52,211,153,0.3)] transition-all"
+            className="inline-flex items-center justify-center px-6 py-3.5 rounded-xl text-xs font-mono font-bold text-white dark:text-zinc-950 bg-emerald-600 hover:bg-emerald-500 dark:bg-emerald-400 dark:hover:bg-emerald-300 shadow-[0_0_15px_rgba(52,211,153,0.25)] transition-all"
           >
             <MessageCircle className="w-4 h-4 mr-2" />
             Forward to WhatsApp for Immediate Response
@@ -112,14 +120,14 @@ export default function RfqForm() {
 
           <button
             onClick={() => setSubmittedRfq(null)}
-            className="px-5 py-3.5 rounded-xl text-xs font-mono text-zinc-400 hover:text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 transition-colors"
+            className="px-5 py-3.5 rounded-xl text-xs font-mono text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-zinc-900 hover:bg-slate-200 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-800 transition-colors"
           >
             Submit Another Request
           </button>
         </div>
 
-        <div className="pt-4 border-t border-zinc-800/80 flex items-center justify-center space-x-2 text-[11px] font-mono text-zinc-500">
-          <Clock className="w-3.5 h-3.5 text-cyan-400" />
+        <div className="pt-4 border-t border-slate-200 dark:border-zinc-800/80 flex items-center justify-center space-x-2 text-[11px] font-mono text-slate-500 dark:text-zinc-500">
+          <Clock className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
           <span>Average engineering response time: &lt; 2 business hours</span>
         </div>
       </div>
@@ -128,85 +136,88 @@ export default function RfqForm() {
 
   return (
     <div className={`glass-panel p-8 sm:p-10 rounded-2xl border space-y-6 transition-all ${
-      isConsulting ? 'border-cyan-500/40 shadow-cyan-glow' : isProcurement ? 'border-amber-500/40 shadow-[0_0_25px_rgba(251,191,36,0.15)]' : 'border-zinc-800'
+      isConsulting ? 'border-cyan-500/40 shadow-cyan-glow' : isProcurement ? 'border-amber-500/40 shadow-[0_0_25px_rgba(251,191,36,0.15)]' : 'border-slate-200 dark:border-zinc-800'
     }`}>
       <div>
         {formBadge && (
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-700 text-xs font-mono mb-3">
-            <Sparkles className={`w-3 h-3 ${isConsulting ? 'text-cyan-400' : 'text-amber-400'}`} />
-            <span className={isConsulting ? 'text-cyan-400' : 'text-amber-400'}>{formBadge}</span>
+          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-xs font-mono mb-3">
+            <Sparkles className={`w-3 h-3 ${isConsulting ? 'text-cyan-600 dark:text-cyan-400' : 'text-amber-600 dark:text-amber-400'}`} />
+            <span className={isConsulting ? 'text-cyan-700 dark:text-cyan-400' : 'text-amber-700 dark:text-amber-400'}>{formBadge}</span>
           </div>
         )}
-        <h2 className="text-xl sm:text-2xl font-bold font-mono text-white">
+        <h2 className="text-xl sm:text-2xl font-bold font-mono text-slate-900 dark:text-white">
           {formTitle}
         </h2>
-        <p className="mt-1 text-xs text-zinc-400 font-sans leading-relaxed">
+        <p className="mt-1 text-xs text-slate-600 dark:text-zinc-400 font-sans leading-relaxed">
           {formDesc}
         </p>
       </div>
 
       {error && (
-        <div className="p-3 rounded-lg bg-red-950/40 border border-red-500/40 flex items-center space-x-2 text-xs font-mono text-red-300">
-          <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+        <div className="p-3 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-300 dark:border-red-500/40 flex items-center space-x-2 text-xs font-mono text-red-700 dark:text-red-300">
+          <AlertCircle className="w-4 h-4 text-red-500 dark:text-red-400 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4 text-xs font-mono">
+        {/* Spam trap: invisible to people, filled in by bots */}
+        <input type="text" name="fax_confirm" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-zinc-300 mb-1">Company / Organization *</label>
+            <label className="block text-slate-700 dark:text-zinc-300 mb-1">Company / Organization *</label>
             <input
               type="text"
               name="company_name"
               required
               placeholder="e.g. Apex Electrical Contractors Ltd"
-              className="w-full bg-zinc-950 border border-zinc-800 focus:border-cyan-400 rounded-lg p-3 text-white placeholder-zinc-600 focus:outline-none transition-colors"
+              className="w-full bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-800 focus:border-cyan-500 dark:focus:border-cyan-400 rounded-lg p-3 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-zinc-600 focus:outline-none transition-colors"
             />
           </div>
           <div>
-            <label className="block text-zinc-300 mb-1">Contact Person Name *</label>
+            <label className="block text-slate-700 dark:text-zinc-300 mb-1">Contact Person Name *</label>
             <input
               type="text"
               name="contact_name"
               required
               placeholder="e.g. Rajesh Sharma"
-              className="w-full bg-zinc-950 border border-zinc-800 focus:border-cyan-400 rounded-lg p-3 text-white placeholder-zinc-600 focus:outline-none transition-colors"
+              className="w-full bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-800 focus:border-cyan-500 dark:focus:border-cyan-400 rounded-lg p-3 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-zinc-600 focus:outline-none transition-colors"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-zinc-300 mb-1">Work Email *</label>
+            <label className="block text-slate-700 dark:text-zinc-300 mb-1">Work Email *</label>
             <input
               type="email"
               name="email"
               required
               placeholder="procurement@company.com"
-              className="w-full bg-zinc-950 border border-zinc-800 focus:border-cyan-400 rounded-lg p-3 text-white placeholder-zinc-600 focus:outline-none transition-colors"
+              className="w-full bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-800 focus:border-cyan-500 dark:focus:border-cyan-400 rounded-lg p-3 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-zinc-600 focus:outline-none transition-colors"
             />
           </div>
           <div>
-            <label className="block text-zinc-300 mb-1">Phone / WhatsApp *</label>
+            <label className="block text-slate-700 dark:text-zinc-300 mb-1">Phone / WhatsApp *</label>
             <input
               type="tel"
               name="phone"
               required
               placeholder="+91 98290 00000"
-              className="w-full bg-zinc-950 border border-zinc-800 focus:border-cyan-400 rounded-lg p-3 text-white placeholder-zinc-600 focus:outline-none transition-colors"
+              className="w-full bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-800 focus:border-cyan-500 dark:focus:border-cyan-400 rounded-lg p-3 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-zinc-600 focus:outline-none transition-colors"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-zinc-300 mb-1">Primary Scope / Category *</label>
+            <label className="block text-slate-700 dark:text-zinc-300 mb-1">Primary Scope / Category *</label>
             <select
               name="category"
               defaultValue={defaultCategory}
-              className="w-full bg-zinc-950 border border-zinc-800 focus:border-cyan-400 rounded-lg p-3 text-white focus:outline-none transition-colors"
+              className="w-full bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-800 focus:border-cyan-500 dark:focus:border-cyan-400 rounded-lg p-3 text-slate-900 dark:text-white focus:outline-none transition-colors"
             >
+              {productCategory && <option value={productCategory}>{productCategory}</option>}
               {isConsulting && (
                 <option value="Engineering Consulting & Dialux">Engineering Consulting & Dialux Simulation</option>
               )}
@@ -223,10 +234,10 @@ export default function RfqForm() {
             </select>
           </div>
           <div>
-            <label className="block text-zinc-300 mb-1">Estimated Quantity / Scope *</label>
+            <label className="block text-slate-700 dark:text-zinc-300 mb-1">Estimated Quantity / Scope *</label>
             <select
               name="quantity"
-              className="w-full bg-zinc-950 border border-zinc-800 focus:border-cyan-400 rounded-lg p-3 text-white focus:outline-none transition-colors"
+              className="w-full bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-800 focus:border-cyan-500 dark:focus:border-cyan-400 rounded-lg p-3 text-slate-900 dark:text-white focus:outline-none transition-colors"
             >
               {isConsulting ? (
                 <>
@@ -255,12 +266,14 @@ export default function RfqForm() {
         </div>
 
         <div>
-          <label className="block text-zinc-300 mb-1">Project Details & Requirements</label>
+          <label className="block text-slate-700 dark:text-zinc-300 mb-1">Project Details &amp; Requirements</label>
           <textarea
             name="project_details"
             rows={4}
+            maxLength={4000}
+            defaultValue={productDetails}
             placeholder={projectPlaceholder}
-            className="w-full bg-zinc-950 border border-zinc-800 focus:border-cyan-400 rounded-lg p-3 text-white placeholder-zinc-600 focus:outline-none transition-colors font-sans"
+            className="w-full bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-800 focus:border-cyan-500 dark:focus:border-cyan-400 rounded-lg p-3 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-zinc-600 focus:outline-none transition-colors font-sans"
           />
         </div>
 
@@ -268,14 +281,14 @@ export default function RfqForm() {
           <button
             type="submit"
             disabled={loading}
-            className={`w-full inline-flex items-center justify-center py-4 px-6 rounded-xl text-xs font-mono font-bold text-zinc-950 transition-all cursor-pointer disabled:opacity-50 ${
+            className={`w-full inline-flex items-center justify-center py-4 px-6 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer disabled:opacity-50 ${
               isProcurement
-                ? 'bg-amber-400 hover:bg-amber-300 shadow-[0_0_20px_rgba(251,191,36,0.3)]'
-                : 'bg-cyan-400 hover:bg-cyan-300 shadow-cyan-glow'
+                ? 'bg-amber-400 hover:bg-amber-300 text-zinc-950 shadow-[0_0_20px_rgba(251,191,36,0.3)]'
+                : 'bg-cyan-600 hover:bg-cyan-500 dark:bg-cyan-400 dark:hover:bg-cyan-300 text-white dark:text-zinc-950 shadow-cyan-glow'
             }`}
           >
             {loading ? (
-              <span>Submitting to Database...</span>
+              <span>Sending...</span>
             ) : (
               <>
                 <Send className="w-4 h-4 mr-2" />

@@ -1,75 +1,38 @@
-import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { isAdmin } from '@/lib/adminSession';
+import { listUploadedCatalogs } from '@/lib/catalogFiles';
+import { getEffectiveVariants } from '@/lib/products';
 import { getAdminSupabase } from '@/lib/supabaseServer';
-import { Product, CatalogFile, Rfq } from '@/types/product';
+import { Product, Rfq } from '@/types/product';
 import AdminDashboard from '@/components/admin/AdminDashboard';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminPage() {
-  const cookieStore = cookies();
-  const session = cookieStore.get('admin_session');
-
-  if (!session || session.value !== 'authenticated_takeway_admin') {
+  if (!(await isAdmin())) {
     redirect('/admin/login');
   }
 
   const supabase = getAdminSupabase();
+  const [products, rfqs, variantsProbe, catalogs] = await Promise.all([
+    supabase.from('products').select('*').order('created_at', { ascending: false }),
+    supabase.from('rfqs').select('*').order('created_at', { ascending: false }),
+    supabase.from('products').select('variants').limit(1),
+    listUploadedCatalogs(),
+  ]);
 
-  // 1. Fetch products
-  const { data: productsData, error: prodErr } = await supabase
-    .from('products')
-    .select('*')
-    .order('created_at', { ascending: false });
-
-  if (prodErr) {
-    console.error('Error fetching admin products:', prodErr);
-  }
-
-  // 2. Fetch catalogs from bucket
-  const { data: catalogsData, error: catErr } = await supabase.storage
-    .from('catalog-pdfs')
-    .list('', {
-      limit: 100,
-      sortBy: { column: 'created_at', order: 'desc' },
-    });
-
-  if (catErr) {
-    console.error('Error listing catalog-pdfs:', catErr);
-  }
-
-  const catalogs: CatalogFile[] = (catalogsData || [])
-    .filter((file) => file.name !== '.emptyFolderPlaceholder')
-    .map((file) => {
-      const { data: urlData } = supabase.storage
-        .from('catalog-pdfs')
-        .getPublicUrl(file.name);
-
-      return {
-        name: file.name,
-        id: file.id,
-        created_at: file.created_at,
-        updated_at: file.updated_at,
-        metadata: file.metadata,
-        publicUrl: urlData.publicUrl,
-      };
-    });
-
-  // 3. Fetch RFQs / Inquiries
-  const { data: rfqsData, error: rfqErr } = await supabase
-    .from('rfqs')
-    .select('*')
-    .order('created_at', { ascending: false });
-
-  if (rfqErr) {
-    console.error('Error fetching RFQs:', rfqErr);
+  const loadError = products.error || rfqs.error;
+  if (loadError) {
+    console.error('Error loading admin data:', loadError);
   }
 
   return (
     <AdminDashboard
-      initialProducts={(productsData as Product[]) || []}
+      initialProducts={((products.data as Product[]) || []).map((p) => ({ ...p, variants: getEffectiveVariants(p) }))}
       initialCatalogs={catalogs}
-      initialRfqs={(rfqsData as Rfq[]) || []}
+      initialRfqs={(rfqs.data as Rfq[]) || []}
+      loadError={loadError ? 'Could not load data from the database. Check that the Supabase project is active.' : null}
+      needsVariantsSetup={variantsProbe.error?.code === '42703'}
     />
   );
 }

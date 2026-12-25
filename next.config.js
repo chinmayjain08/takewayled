@@ -7,28 +7,13 @@ const nextConfig = {
     config.resolve.alias['@'] = path.resolve(__dirname, 'src');
     return config;
   },
+  // Resized images come from Netlify's image service (see src/lib/imageLoader.ts).
+  env: {
+    NEXT_PUBLIC_IMAGE_CDN: process.env.NETLIFY === 'true' ? '1' : '',
+  },
   images: {
-    unoptimized: true,
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: '**.supabase.co',
-        port: '',
-        pathname: '/storage/v1/object/public/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
-      },
-      {
-        protocol: 'https',
-        hostname: 'plus.unsplash.com',
-      },
-      {
-        protocol: 'https',
-        hostname: 'catalog.wlimg.com',
-      },
-    ],
+    loader: 'custom',
+    loaderFile: './src/lib/imageLoader.ts',
   },
 };
 
