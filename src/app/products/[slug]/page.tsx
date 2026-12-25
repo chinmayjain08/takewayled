@@ -4,6 +4,7 @@ import { cache } from 'react';
 import JsonLd from '@/components/seo/JsonLd';
 import ProductDetailInteractive from '@/components/ProductDetailInteractive';
 import { getEffectiveVariants, getProductBySlug } from '@/lib/products';
+import { productTitle } from '@/lib/seo';
 import { SITE_URL } from '@/lib/site';
 import { Product } from '@/types/product';
 
@@ -56,7 +57,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   const description = summarize(product.description);
   const url = `/products/${product.slug}`;
   return {
-    title: product.name,
+    title: productTitle(product.name),
     description,
     alternates: { canonical: url },
     openGraph: {

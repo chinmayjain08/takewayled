@@ -18,6 +18,17 @@ export const CATEGORY_LABELS: Record<string, string> = {
   'Portable Work Lights': 'Portable Work Lights',
 };
 
+/** Clearer wording for page titles, where the category name alone does not say "lights". */
+const CATEGORY_TITLES: Record<string, string> = {
+  'Architectural & Facade': 'Architectural & Facade Lights',
+  'Underwater & Landscape': 'Underwater & Pool Lights',
+  'Solar Post & Landscape': 'Solar Garden & Post Lights',
+};
+
+export function categoryTitle(category: string): string {
+  return CATEGORY_TITLES[category] || category;
+}
+
 /** Known categories first, followed by any others already used by products. */
 export function mergeCategories(used: (string | null | undefined)[]): string[] {
   const extras = used.filter((c): c is string => !!c && !(c in CATEGORY_LABELS));

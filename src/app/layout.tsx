@@ -5,6 +5,7 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import { ThemeProvider } from '@/components/ThemeProvider';
+import Analytics from '@/components/Analytics';
 import JsonLd from '@/components/seo/JsonLd';
 import { SITE_URL } from '@/lib/site';
 
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
     template: '%s | TakewayLED',
   },
   description:
-    'Jaipur-based ISO 9001:2015 certified manufacturer of high-efficacy commercial LED floodlights, UFO high bays, smart dolphin street lights, and integrated all-in-one solar luminaires. Direct B2B pricing & Dialux simulation support.',
+    'Jaipur-based manufacturer of commercial LED and solar lighting: floodlights, high bays, street lights and solar luminaires. Request factory-direct B2B pricing.',
   keywords:
     'commercial LED floodlights, UFO high bay lights, solar street light manufacturer jaipur, aasma enterprises, industrial luminaires, dolphin street light, stadium floodlights, IP65 IP66 LED rajasthan',
   openGraph: {
@@ -40,6 +41,9 @@ export const metadata: Metadata = {
     images: ['/logo/logo-full.png'],
   },
 };
+
+// Set NEXT_PUBLIC_GA_ID (G-XXXXXXX) in Netlify to turn analytics on.
+const GA_ID = /^G-[A-Z0-9]+$/.test(process.env.NEXT_PUBLIC_GA_ID || '') ? process.env.NEXT_PUBLIC_GA_ID : undefined;
 
 const organization = {
   '@context': 'https://schema.org',
@@ -87,6 +91,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="bg-slate-50 text-slate-900 dark:bg-industrial-950 dark:text-slate-100 min-h-screen flex flex-col font-sans selection:bg-cyan-500 selection:text-black">
+        {GA_ID && <Analytics measurementId={GA_ID} />}
         <JsonLd data={organization} />
         <ThemeProvider>
           <Navbar />

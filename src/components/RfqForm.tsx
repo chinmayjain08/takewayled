@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { trackEvent } from '@/lib/analytics';
 import { submitRfq } from '@/app/actions/rfq-actions';
 import { Send, CheckCircle2, MessageCircle, AlertCircle, Clock, ShieldCheck, Sparkles } from 'lucide-react';
 
@@ -36,6 +37,11 @@ export default function RfqForm() {
     setLoading(false);
 
     if (res?.success) {
+      trackEvent('generate_lead', {
+        inquiry_type: inquiryType || 'quotation',
+        category: String(formData.get('category') || ''),
+        product,
+      });
       setSubmittedRfq({
         id: res.rfq.id,
         company_name: res.rfq.company_name,

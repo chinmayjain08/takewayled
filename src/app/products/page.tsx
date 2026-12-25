@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import ProductCard from '@/components/ProductCard';
 import CategoryFilter from '@/components/CategoryFilter';
+import { categoryTitle } from '@/lib/categories';
+import { fitTitle } from '@/lib/seo';
 import { filterProducts, getAllProducts } from '@/lib/products';
 import { Search, Sliders, Zap, ShieldCheck } from 'lucide-react';
 
@@ -24,10 +26,10 @@ export async function generateMetadata({ searchParams }: ProductsPageProps): Pro
   const { category, search } = await readParams(searchParams);
   const known = category && (await getAllProducts()).some((p) => p.category === category);
   return {
-    title: known ? `${category} Manufacturer in Jaipur, India` : 'LED & Solar Lighting Products',
+    title: known ? fitTitle(`${categoryTitle(category)} Manufacturer in Jaipur`) : 'LED & Solar Lighting Products',
     description: known
-      ? `Browse ${category} from TakewayLED, a Jaipur-based manufacturer. Compare models, wattage and IP ratings, and request a factory-direct bulk quotation.`
-      : 'Browse solar street lights, floodlights, high bays, indoor and architectural lighting from TakewayLED, Jaipur. Compare specifications and request a bulk quotation.',
+      ? `${categoryTitle(category)} from TakewayLED, Jaipur. Compare models, wattage and IP ratings, and request a factory-direct bulk quotation.`
+      : 'Solar street lights, floodlights, high bays, indoor and facade lighting from TakewayLED, Jaipur. Compare specifications and request a bulk quotation.',
     alternates: { canonical: known ? `/products?category=${encodeURIComponent(category)}` : '/products' },
     // Search results and unknown categories are not useful landing pages for Google.
     ...((search || (category && !known)) && { robots: { index: false, follow: true } }),

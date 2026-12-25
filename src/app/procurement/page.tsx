@@ -22,7 +22,7 @@ export const metadata = {
   title: 'LED Lighting Export & International Procurement',
   alternates: { canonical: '/procurement' },
   description:
-    'Factory-direct international procurement of commercial LED lighting — FOB Jaipur, full export documentation, CE/RoHS certified. Exporting to 30+ countries across the Middle East, Africa, Southeast Asia & Europe.',
+    'Import commercial LED and solar lighting factory-direct from Jaipur, India. FOB and CIF terms, export documentation and OEM supply from TakewayLED.',
 };
 
 const stats = [

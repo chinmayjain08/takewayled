@@ -31,7 +31,7 @@ export const metadata = {
   title: 'Lighting Design & Engineering Consulting',
   alternates: { canonical: '/consulting' },
   description:
-    'Expert LED lighting engineering consulting, Dialux lux design, project specification writing, and energy audit services for large-scale commercial, industrial, and municipal projects.',
+    'LED lighting design and engineering consulting from TakewayLED, Jaipur: Dialux lux layouts, specifications and energy audits for large projects.',
 };
 
 const expoImages = [

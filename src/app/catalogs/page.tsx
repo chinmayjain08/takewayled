@@ -9,7 +9,7 @@ export const revalidate = 60;
 export const metadata = {
   title: 'LED & Solar Lighting Catalogues (PDF)',
   description:
-    'Browse or download TakewayLED product catalogues: solar street lights, indoor and outdoor lighting, solar cooler benches and camp solutions, with full specifications.',
+    'Browse or download TakewayLED product catalogues in PDF: solar street lights, indoor and outdoor lighting, and camp solutions, with full specifications.',
   alternates: { canonical: '/catalogs' },
 };
 
