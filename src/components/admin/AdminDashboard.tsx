@@ -718,7 +718,7 @@ export default function AdminDashboard({
       {/* VIEW FULL RFQ DETAILS MODAL */}
       {selectedRfqModal && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/70 dark:bg-zinc-950/85 backdrop-blur-md">
-          <div className="relative w-full max-w-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl shadow-2xl p-6 sm:p-8 space-y-6">
+          <div className="relative w-full max-w-xl max-h-full overflow-y-auto overscroll-contain break-words bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl shadow-2xl p-6 sm:p-8 space-y-6">
             <div className="flex justify-between items-start border-b border-slate-200 dark:border-zinc-800 pb-4">
               <div>
                 <span className="text-[10px] font-mono text-cyan-600 dark:text-cyan-400 uppercase tracking-widest">

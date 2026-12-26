@@ -109,7 +109,7 @@ export default function Navbar() {
               <div className="text-xl xl:text-2xl font-black tracking-tight text-slate-900 dark:text-white flex items-center font-mono whitespace-nowrap">
                 TAKEWAY<span className="text-cyan-600 dark:text-cyan-400 font-extrabold ml-1">LED</span>
               </div>
-              <p className="text-[8.5px] xl:text-[9px] tracking-[0.06em] text-slate-500 dark:text-zinc-400 uppercase font-mono mt-1 whitespace-nowrap">
+              <p className="hidden min-[360px]:block text-[8.5px] xl:text-[9px] tracking-[0.06em] text-slate-500 dark:text-zinc-400 uppercase font-mono mt-1 whitespace-nowrap">
                 Light The Way • Power The Future
               </p>
             </div>
