@@ -1,385 +1,253 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { requireAdmin } from '@/lib/adminSession';
+import { CATALOG_BUCKET } from '@/lib/catalogFiles';
+import { getEffectiveVariants } from '@/lib/products';
 import { getAdminSupabase } from '@/lib/supabaseServer';
+import { Product, ProductVariant } from '@/types/product';
+
+const IMAGE_BUCKET = 'product-images';
+const PLACEHOLDER_IMAGE = '/logo/logo-full.png';
+const RFQ_STATUSES = ['New', 'In Progress', 'Quoted', 'Closed'];
+const VARIANT_FIELDS = [
+  'model', 'name', 'wattage', 'capacity', 'dimensions', 'ledSpec',
+  'solarPanel', 'battery', 'outputs', 'specialFeature', 'image_url',
+] as const;
+const IMAGE_TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+const NEEDS_MIGRATION =
+  'Model details were not saved because the database is missing the "variants" column. Run supabase/add-product-variants.sql in the Supabase SQL Editor.';
+
+type Result<T = {}> = ({ success: true; warning?: string } & T) | { success: false; error: string };
 
 function slugify(text: string): string {
   return text
-    .toString()
     .toLowerCase()
     .trim()
-    .replace(/\s+/g, '-')
-    .replace(/[^\w\-]+/g, '')
-    .replace(/\-\-+/g, '-');
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 120);
 }
 
-export async function createProduct(formData: FormData) {
+function text(formData: FormData, name: string): string {
+  const value = formData.get(name);
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+function fail(context: string, error: unknown): { success: false; error: string } {
+  console.error(`${context}:`, error);
+  const e = error as { code?: string; message?: string };
+  if (e?.code === '23505') return { success: false, error: 'Another product already uses this slug. Choose a different one.' };
+  return { success: false, error: e?.message || context };
+}
+
+/** Only site-relative paths and http(s) links are allowed, so a link can never run script. */
+function safeUrl(value: string, label: string): string {
+  if (!value || /^\/(?!\/)/.test(value) || /^https?:\/\//i.test(value)) return value;
+  throw new Error(`${label} must start with https:// or /`);
+}
+
+function parseVariants(raw: string): ProductVariant[] {
+  if (!raw) return [];
+  const parsed: unknown = JSON.parse(raw);
+  if (!Array.isArray(parsed)) throw new Error('Model details are not valid.');
+  const variants = parsed.slice(0, 50).map((item) => {
+    const clean: Partial<ProductVariant> = {};
+    for (const key of VARIANT_FIELDS) {
+      const value = item?.[key];
+      if (typeof value === 'string' && value.trim()) clean[key] = value.trim().slice(0, 500);
+    }
+    if (!clean.model || !clean.wattage) throw new Error('Every model needs a model code and a wattage.');
+    clean.image_url = safeUrl(clean.image_url || '', 'Model image') || undefined;
+    return { ...clean, name: clean.name || clean.model, capacity: clean.capacity || '' } as ProductVariant;
+  });
+  if (new Set(variants.map((v) => v.model)).size !== variants.length) throw new Error('Model codes must be unique.');
+  return variants;
+}
+
+function parseProduct(formData: FormData) {
+  const product = {
+    name: text(formData, 'name'),
+    category: text(formData, 'category'),
+    wattage: text(formData, 'wattage'),
+    lumens: text(formData, 'lumens'),
+    ip_rating: text(formData, 'ip_rating'),
+    description: text(formData, 'description'),
+    image_url: safeUrl(text(formData, 'image_url'), 'Image URL'),
+    catalog_pdf_url: safeUrl(text(formData, 'catalog_pdf_url'), 'PDF link') || null,
+    is_featured: ['true', 'on'].includes(text(formData, 'is_featured')),
+  };
+  if (!product.name || !product.category) throw new Error('Name and category are required.');
+  return product;
+}
+
+/**
+ * The product page shows the selected model's photo and specs, so carry a change made to the
+ * main fields over to models that were still using the old values.
+ */
+function syncVariants(variants: ProductVariant[], before: Product, after: ReturnType<typeof parseProduct>) {
+  const old = getEffectiveVariants(before);
+  return variants.map((v) => {
+    const next = { ...v };
+    const single = variants.length === 1 && old.length === 1;
+    const imageUntouched = v.image_url === before.image_url || (single && v.image_url === old[0].image_url);
+    if (after.image_url && after.image_url !== before.image_url && imageUntouched) next.image_url = after.image_url;
+    if (single && after.wattage !== before.wattage && v.wattage === old[0].wattage) next.wattage = after.wattage;
+    if (single && after.lumens !== before.lumens && v.capacity === old[0].capacity) next.capacity = after.lumens;
+    return next;
+  });
+}
+
+const isMissingVariantsColumn = (error: { code?: string; message?: string } | null) =>
+  !!error && (error.code === 'PGRST204' || error.code === '42703') && /variants/.test(error.message || '');
+
+function revalidateCatalog(...slugs: string[]) {
+  ['/', '/products', '/catalogs', '/admin', '/sitemap.xml'].forEach((p) => revalidatePath(p));
+  slugs.forEach((slug) => revalidatePath(`/products/${slug}`));
+}
+
+export async function createProduct(formData: FormData): Promise<Result> {
   try {
+    await requireAdmin();
     const supabase = getAdminSupabase();
+    const product = parseProduct(formData);
+    const slug = slugify(text(formData, 'slug') || product.name);
+    if (!slug) throw new Error('Please enter a slug using letters or numbers.');
+    const variants = parseVariants(text(formData, 'variants_json'));
+    const row = { ...product, slug, image_url: product.image_url || PLACEHOLDER_IMAGE };
 
-    const name = formData.get('name') as string;
-    let slug = (formData.get('slug') as string) || slugify(name);
-    const category = formData.get('category') as string;
-    const wattage = formData.get('wattage') as string;
-    const lumens = formData.get('lumens') as string;
-    const ip_rating = formData.get('ip_rating') as string;
-    const description = formData.get('description') as string;
-    const is_featured = formData.get('is_featured') === 'true' || formData.get('is_featured') === 'on';
-
-    let imageUrl = (formData.get('image_url') as string) || '';
-    const imageFile = formData.get('image_file') as File | null;
-
-    if (imageFile && imageFile.size > 0) {
-      const ext = imageFile.name.split('.').pop() || 'jpg';
-      const cleanFileName = `${slug}-${Date.now()}.${ext}`;
-      const buffer = Buffer.from(await imageFile.arrayBuffer());
-
-      const { data: uploadData, error: uploadErr } = await supabase.storage
-        .from('product-images')
-        .upload(cleanFileName, buffer, {
-          contentType: imageFile.type || 'image/jpeg',
-          upsert: true,
-        });
-
-      if (uploadErr) {
-        throw new Error(`Image upload failed: ${uploadErr.message}`);
-      }
-
-      const { data: urlData } = supabase.storage
-        .from('product-images')
-        .getPublicUrl(cleanFileName);
-
-      imageUrl = urlData.publicUrl;
+    let warning: string | undefined;
+    let { error } = await supabase.from('products').insert({ ...row, variants });
+    if (isMissingVariantsColumn(error)) {
+      ({ error } = await supabase.from('products').insert(row));
+      if (variants.length > 0) warning = NEEDS_MIGRATION;
     }
+    if (error) throw error;
 
-    let catalogPdfUrl = (formData.get('catalog_pdf_url') as string) || null;
-    const pdfFile = formData.get('pdf_file') as File | null;
-
-    if (pdfFile && pdfFile.size > 0) {
-      const cleanPdfName = `${slug}-catalog-${Date.now()}.pdf`;
-      const pdfBuffer = Buffer.from(await pdfFile.arrayBuffer());
-
-      const { error: pdfUploadErr } = await supabase.storage
-        .from('catalog-pdfs')
-        .upload(cleanPdfName, pdfBuffer, {
-          contentType: 'application/pdf',
-          upsert: true,
-        });
-
-      if (pdfUploadErr) {
-        throw new Error(`PDF upload failed: ${pdfUploadErr.message}`);
-      }
-
-      const { data: pdfUrlData } = supabase.storage
-        .from('catalog-pdfs')
-        .getPublicUrl(cleanPdfName);
-
-      catalogPdfUrl = pdfUrlData.publicUrl;
-    }
-
-    const { data, error } = await supabase.from('products').insert({
-      name,
-      slug,
-      category,
-      wattage,
-      lumens,
-      ip_rating,
-      description,
-      image_url: imageUrl || 'https://images.unsplash.com/photo-1517524008697-84bbe3c3fd98?auto=format&fit=crop&w=1200&q=80',
-      catalog_pdf_url: catalogPdfUrl,
-      is_featured,
-    }).select().single();
-
-    if (error) {
-      throw new Error(`Database insert error: ${error.message}`);
-    }
-
-    revalidatePath('/');
-    revalidatePath('/products');
-    revalidatePath(`/products/${slug}`);
-    revalidatePath('/catalogs');
-    revalidatePath('/admin');
-
-    return { success: true, product: data };
-  } catch (error: any) {
-    console.error('Error creating product:', error);
-    return { success: false, error: error.message || 'Failed to create product' };
+    revalidateCatalog(slug);
+    return { success: true, warning };
+  } catch (error) {
+    return fail('Failed to create product', error);
   }
 }
 
-export async function updateProduct(id: string, formData: FormData) {
+export async function updateProduct(id: string, formData: FormData): Promise<Result> {
   try {
+    await requireAdmin();
     const supabase = getAdminSupabase();
+    const { data, error: readError } = await supabase.from('products').select('*').eq('id', id).single();
+    if (readError) throw readError;
+    const before = data as Product;
 
-    const name = formData.get('name') as string;
-    let slug = (formData.get('slug') as string) || slugify(name);
-    const category = formData.get('category') as string;
-    const wattage = formData.get('wattage') as string;
-    const lumens = formData.get('lumens') as string;
-    const ip_rating = formData.get('ip_rating') as string;
-    const description = formData.get('description') as string;
-    const is_featured = formData.get('is_featured') === 'true' || formData.get('is_featured') === 'on';
+    const product = parseProduct(formData);
+    // Keep the existing address when the field is cleared, so links and search rankings survive.
+    const slug = slugify(text(formData, 'slug')) || before.slug;
+    const variants = syncVariants(parseVariants(text(formData, 'variants_json')), before, product);
+    const row = { ...product, slug, image_url: product.image_url || before.image_url };
 
-    let imageUrl = formData.get('image_url') as string;
-    const imageFile = formData.get('image_file') as File | null;
-
-    if (imageFile && imageFile.size > 0) {
-      const ext = imageFile.name.split('.').pop() || 'jpg';
-      const cleanFileName = `${slug}-${Date.now()}.${ext}`;
-      const buffer = Buffer.from(await imageFile.arrayBuffer());
-
-      const { error: uploadErr } = await supabase.storage
-        .from('product-images')
-        .upload(cleanFileName, buffer, {
-          contentType: imageFile.type || 'image/jpeg',
-          upsert: true,
-        });
-
-      if (uploadErr) {
-        throw new Error(`Image upload failed: ${uploadErr.message}`);
-      }
-
-      const { data: urlData } = supabase.storage
-        .from('product-images')
-        .getPublicUrl(cleanFileName);
-
-      imageUrl = urlData.publicUrl;
+    let warning: string | undefined;
+    let { error } = await supabase.from('products').update({ ...row, variants }).eq('id', id);
+    if (isMissingVariantsColumn(error)) {
+      // Bundled model details are looked up by slug, so renaming would detach them.
+      if (slug !== before.slug) throw new Error(`The slug cannot be changed yet. ${NEEDS_MIGRATION}`);
+      ({ error } = await supabase.from('products').update(row).eq('id', id));
+      const unchanged = parseVariants(JSON.stringify(getEffectiveVariants(before)));
+      if (JSON.stringify(variants) !== JSON.stringify(unchanged)) warning = NEEDS_MIGRATION;
     }
+    if (error) throw error;
 
-    let catalogPdfUrl = (formData.get('catalog_pdf_url') as string) || null;
-    const pdfFile = formData.get('pdf_file') as File | null;
-
-    if (pdfFile && pdfFile.size > 0) {
-      const cleanPdfName = `${slug}-catalog-${Date.now()}.pdf`;
-      const pdfBuffer = Buffer.from(await pdfFile.arrayBuffer());
-
-      const { error: pdfUploadErr } = await supabase.storage
-        .from('catalog-pdfs')
-        .upload(cleanPdfName, pdfBuffer, {
-          contentType: 'application/pdf',
-          upsert: true,
-        });
-
-      if (pdfUploadErr) {
-        throw new Error(`PDF upload failed: ${pdfUploadErr.message}`);
-      }
-
-      const { data: pdfUrlData } = supabase.storage
-        .from('catalog-pdfs')
-        .getPublicUrl(cleanPdfName);
-
-      catalogPdfUrl = pdfUrlData.publicUrl;
-    }
-
-    const updatePayload: any = {
-      name,
-      slug,
-      category,
-      wattage,
-      lumens,
-      ip_rating,
-      description,
-      is_featured,
-    };
-
-    if (imageUrl) {
-      updatePayload.image_url = imageUrl;
-    }
-    if (catalogPdfUrl !== undefined) {
-      updatePayload.catalog_pdf_url = catalogPdfUrl;
-    }
-
-    const { data, error } = await supabase
-      .from('products')
-      .update(updatePayload)
-      .eq('id', id)
-      .select()
-      .single();
-
-    if (error) {
-      throw new Error(`Database update error: ${error.message}`);
-    }
-
-    revalidatePath('/');
-    revalidatePath('/products');
-    revalidatePath(`/products/${slug}`);
-    revalidatePath('/catalogs');
-    revalidatePath('/admin');
-
-    return { success: true, product: data };
-  } catch (error: any) {
-    console.error('Error updating product:', error);
-    return { success: false, error: error.message || 'Failed to update product' };
+    revalidateCatalog(before.slug, slug);
+    return { success: true, warning };
+  } catch (error) {
+    return fail('Failed to update product', error);
   }
 }
 
-export async function deleteProduct(id: string) {
+export async function deleteProduct(id: string): Promise<Result> {
   try {
-    const supabase = getAdminSupabase();
-
-    const { error } = await supabase.from('products').delete().eq('id', id);
-
-    if (error) {
-      throw new Error(`Database delete error: ${error.message}`);
-    }
-
-    revalidatePath('/');
-    revalidatePath('/products');
-    revalidatePath('/catalogs');
-    revalidatePath('/admin');
-
+    await requireAdmin();
+    const { data, error } = await getAdminSupabase().from('products').delete().eq('id', id).select('slug');
+    if (error) throw error;
+    revalidateCatalog(...(data || []).map((p) => p.slug));
     return { success: true };
-  } catch (error: any) {
-    console.error('Error deleting product:', error);
-    return { success: false, error: error.message || 'Failed to delete product' };
+  } catch (error) {
+    return fail('Failed to delete product', error);
   }
 }
 
-export async function uploadCatalogPdf(formData: FormData) {
+/**
+ * Issues a one-time upload link so the browser sends the file straight to storage.
+ * Sending files through a server action fails above about 1 MB.
+ */
+export async function createUploadUrl(input: {
+  kind: 'image' | 'spec' | 'catalog';
+  title: string;
+  type: string;
+}): Promise<Result<{ bucket: string; path: string; token: string; publicUrl: string }>> {
   try {
-    const supabase = getAdminSupabase();
-    const pdfFile = formData.get('pdf_file') as File | null;
-    const title = (formData.get('title') as string) || 'Catalog';
+    await requireAdmin();
+    const isImage = input.kind === 'image';
+    const ext = isImage ? IMAGE_TYPES[input.type] : input.type === 'application/pdf' ? 'pdf' : undefined;
+    if (!ext) throw new Error(isImage ? 'Please use a JPG, PNG or WebP image.' : 'Please select a PDF file.');
 
-    if (!pdfFile || pdfFile.size === 0) {
-      throw new Error('Please select a valid PDF file.');
-    }
+    const bucket = isImage ? IMAGE_BUCKET : CATALOG_BUCKET;
+    const base = slugify(input.title.replace(/\.pdf$/i, '')) || 'file';
+    const path = `${input.kind === 'spec' ? 'specs/' : ''}${base}-${Date.now()}.${ext}`;
+    const storage = getAdminSupabase().storage.from(bucket);
+    const { data, error } = await storage.createSignedUploadUrl(path);
+    if (error) throw error;
+    return { success: true, bucket, path, token: data.token, publicUrl: storage.getPublicUrl(path).data.publicUrl };
+  } catch (error) {
+    return fail('Failed to prepare upload', error);
+  }
+}
 
-    const safeTitle = slugify(title);
-    const fileName = `${safeTitle}-${Date.now()}.pdf`;
-    const buffer = Buffer.from(await pdfFile.arrayBuffer());
-
-    const { error } = await supabase.storage
-      .from('catalog-pdfs')
-      .upload(fileName, buffer, {
-        contentType: 'application/pdf',
-        upsert: true,
-      });
-
-    if (error) {
-      throw new Error(`Storage upload error: ${error.message}`);
-    }
-
-    const { data: urlData } = supabase.storage
-      .from('catalog-pdfs')
-      .getPublicUrl(fileName);
-
+/** Shows a newly uploaded catalogue on the public page straight away. */
+export async function publishCatalogs(): Promise<Result> {
+  try {
+    await requireAdmin();
     revalidatePath('/catalogs');
-    revalidatePath('/admin');
-
-    return { success: true, fileName, publicUrl: urlData.publicUrl };
-  } catch (error: any) {
-    console.error('Error uploading catalog PDF:', error);
-    return { success: false, error: error.message || 'Failed to upload PDF' };
-  }
-}
-
-export async function deleteCatalogPdf(fileName: string) {
-  try {
-    const supabase = getAdminSupabase();
-
-    const { error } = await supabase.storage.from('catalog-pdfs').remove([fileName]);
-
-    if (error) {
-      throw new Error(`Storage delete error: ${error.message}`);
-    }
-
-    revalidatePath('/catalogs');
-    revalidatePath('/admin');
-
-    return { success: true };
-  } catch (error: any) {
-    console.error('Error deleting catalog PDF:', error);
-    return { success: false, error: error.message || 'Failed to delete PDF' };
-  }
-}
-
-export async function submitRfq(formData: FormData) {
-  try {
-    const supabase = getAdminSupabase();
-
-    const company_name = (formData.get('company_name') as string)?.trim();
-    const contact_name = (formData.get('contact_name') as string)?.trim();
-    const email = (formData.get('email') as string)?.trim();
-    const phone = (formData.get('phone') as string)?.trim();
-    const category = (formData.get('category') as string)?.trim();
-    const quantity = (formData.get('quantity') as string)?.trim();
-    const project_details = (formData.get('project_details') as string)?.trim() || '';
-
-    if (!company_name || !contact_name || !email || !phone) {
-      throw new Error('Please fill in all required fields.');
-    }
-
-    const { data, error } = await supabase
-      .from('rfqs')
-      .insert({
-        company_name,
-        contact_name,
-        email,
-        phone,
-        category,
-        quantity,
-        project_details,
-        status: 'New',
-      })
-      .select()
-      .single();
-
-    if (error) {
-      throw new Error(`Database error: ${error.message}`);
-    }
-
-    // Build pre-filled WhatsApp message
-    const msg = `*New B2B RFQ Inquiry (TakewayLED)*\n` +
-      `*Company:* ${company_name}\n` +
-      `*Contact:* ${contact_name}\n` +
-      `*Phone:* ${phone}\n` +
-      `*Email:* ${email}\n` +
-      `*Category:* ${category}\n` +
-      `*Quantity:* ${quantity}\n` +
-      `*Project Specs:* ${project_details || 'N/A'}`;
-
-    const whatsappUrl = `https://wa.me/918766616660?text=${encodeURIComponent(msg)}`;
-
-    revalidatePath('/admin');
-
-    return { success: true, rfq: data, whatsappUrl };
-  } catch (error: any) {
-    console.error('Error in submitRfq:', error);
-    return { success: false, error: error.message || 'Failed to submit RFQ' };
-  }
-}
-
-export async function updateRfqStatus(id: string, status: string) {
-  try {
-    const supabase = getAdminSupabase();
-    const { error } = await supabase.from('rfqs').update({ status }).eq('id', id);
-
-    if (error) {
-      throw new Error(error.message);
-    }
-
     revalidatePath('/admin');
     return { success: true };
-  } catch (error: any) {
-    console.error('Error updating RFQ status:', error);
-    return { success: false, error: error.message };
+  } catch (error) {
+    return fail('Failed to refresh catalogues', error);
   }
 }
 
-export async function deleteRfq(id: string) {
+export async function deleteCatalogPdf(fileName: string): Promise<Result> {
   try {
-    const supabase = getAdminSupabase();
-    const { error } = await supabase.from('rfqs').delete().eq('id', id);
-
-    if (error) {
-      throw new Error(error.message);
-    }
-
+    await requireAdmin();
+    const { error } = await getAdminSupabase().storage.from(CATALOG_BUCKET).remove([fileName]);
+    if (error) throw error;
+    revalidatePath('/catalogs');
     revalidatePath('/admin');
     return { success: true };
-  } catch (error: any) {
-    console.error('Error deleting RFQ:', error);
-    return { success: false, error: error.message };
+  } catch (error) {
+    return fail('Failed to delete PDF', error);
+  }
+}
+
+export async function updateRfqStatus(id: string, status: string): Promise<Result> {
+  try {
+    await requireAdmin();
+    if (!RFQ_STATUSES.includes(status)) throw new Error('Unknown status.');
+    const { error } = await getAdminSupabase().from('rfqs').update({ status }).eq('id', id);
+    if (error) throw error;
+    revalidatePath('/admin');
+    return { success: true };
+  } catch (error) {
+    return fail('Failed to update status', error);
+  }
+}
+
+export async function deleteRfq(id: string): Promise<Result> {
+  try {
+    await requireAdmin();
+    const { error } = await getAdminSupabase().from('rfqs').delete().eq('id', id);
+    if (error) throw error;
+    revalidatePath('/admin');
+    return { success: true };
+  } catch (error) {
+    return fail('Failed to delete RFQ', error);
   }
 }

@@ -28,9 +28,10 @@ import {
 } from 'lucide-react';
 
 export const metadata = {
-  title: 'Engineering & Project Consulting | TakewayLED',
+  title: 'Lighting Design & Engineering Consulting',
+  alternates: { canonical: '/consulting' },
   description:
-    'Expert LED lighting engineering consulting, Dialux lux design, project specification writing, and energy audit services for large-scale commercial, industrial, and municipal projects.',
+    'LED lighting design and engineering consulting from TakewayLED, Jaipur: Dialux lux layouts, specifications and energy audits for large projects.',
 };
 
 const expoImages = [
@@ -121,10 +122,10 @@ const industries = [
 ];
 
 const stats = [
-  { value: '500+', label: 'Projects Consulted', color: 'text-cyan-400' },
-  { value: '12+', label: 'States Covered', color: 'text-amber-400' },
-  { value: '45 MW', label: 'Lighting Capacity Specified', color: 'text-emerald-400' },
-  { value: '30%', label: 'Avg. Energy Savings Achieved', color: 'text-cyan-400' },
+  { value: '500+', label: 'Projects Consulted', color: 'text-cyan-600 dark:text-cyan-400' },
+  { value: '12+', label: 'States Covered', color: 'text-amber-600 dark:text-amber-400' },
+  { value: '45 MW', label: 'Lighting Capacity Specified', color: 'text-emerald-600 dark:text-emerald-400' },
+  { value: '30%', label: 'Avg. Energy Savings Achieved', color: 'text-cyan-600 dark:text-cyan-400' },
 ];
 
 const expertise = [
@@ -193,32 +194,32 @@ export default function ConsultingPage() {
     <div className="relative overflow-hidden">
 
       {/* HERO */}
-      <section className="relative min-h-[72vh] flex items-center justify-center pt-16 pb-20 px-4 sm:px-6 lg:px-8 border-b border-zinc-800/80">
-        <div className="absolute inset-0 grid-overlay opacity-30 pointer-events-none" />
+      <section className="relative min-h-[72vh] flex items-center justify-center pt-16 pb-20 px-4 sm:px-6 lg:px-8 border-b border-slate-200 dark:border-zinc-800/80">
+        <div className="absolute inset-0 grid-overlay opacity-50 dark:opacity-30 pointer-events-none" />
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[500px] radial-beam pointer-events-none" />
 
         <div className="relative max-w-5xl mx-auto text-center space-y-8 z-10">
-          <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-zinc-900/90 border border-cyan-500/30 text-cyan-400 text-xs font-mono backdrop-blur-md shadow-cyan-glow">
-            <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
-            <span>ENGINEERING CONSULTING & PROJECT ADVISORY</span>
+          <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-white/90 dark:bg-zinc-900/90 border border-cyan-500/30 text-cyan-700 dark:text-cyan-400 text-xs font-mono backdrop-blur-md shadow-cyan-glow">
+            <span className="w-2 h-2 rounded-full bg-cyan-500 dark:bg-cyan-400 animate-ping" />
+            <span>ENGINEERING CONSULTING &amp; PROJECT ADVISORY</span>
           </div>
 
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-white uppercase font-mono leading-none">
+          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-slate-900 dark:text-white uppercase font-mono leading-none">
             Expert Lighting{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-teal-300 to-amber-400 drop-shadow-[0_0_35px_rgba(0,240,255,0.4)]">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-600 via-teal-500 to-amber-500 dark:from-cyan-400 dark:via-teal-300 dark:to-amber-400 drop-shadow-[0_0_25px_rgba(0,240,255,0.2)] dark:drop-shadow-[0_0_35px_rgba(0,240,255,0.4)]">
               Engineering
             </span>
-            {' '}& Project Consulting
+            {' '}&amp; Project Consulting
           </h1>
 
-          <p className="max-w-3xl mx-auto text-base sm:text-lg text-zinc-300 leading-relaxed">
-            From photometric Dialux lux simulations to turnkey project coordination — TakewayLED's engineering team partners with architects, project managers, and procurement heads to deliver precision-specified, energy-optimised LED lighting solutions for the most demanding commercial, industrial, and infrastructure projects.
+          <p className="max-w-3xl mx-auto text-base sm:text-lg text-slate-600 dark:text-zinc-300 leading-relaxed">
+            From photometric Dialux lux simulations to turnkey project coordination — TakewayLED&apos;s engineering team partners with architects, project managers, and procurement heads to deliver precision-specified, energy-optimised LED lighting solutions for the most demanding commercial, industrial, and infrastructure projects.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
               href="/contact?type=consulting#quote"
-              className="w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 rounded-xl text-sm font-mono font-bold text-zinc-950 bg-cyan-400 hover:bg-cyan-300 shadow-cyan-glow hover:scale-105 active:scale-95 transition-all duration-300"
+              className="w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 rounded-xl text-sm font-mono font-bold text-white dark:text-zinc-950 bg-cyan-600 hover:bg-cyan-500 dark:bg-cyan-400 dark:hover:bg-cyan-300 shadow-cyan-glow hover:scale-105 active:scale-95 transition-all duration-300"
             >
               Book Project Consultation
               <ArrowRight className="w-4 h-4 ml-2" />
@@ -227,9 +228,9 @@ export default function ConsultingPage() {
               href="https://wa.me/919799700898?text=Hi%20TakewayLED%2C%20I%20would%20like%20to%20consult%20an%20engineer%20for%20a%20lighting%20project."
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 rounded-xl text-sm font-mono font-semibold text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-emerald-400/50 transition-all duration-300"
+              className="w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 rounded-xl text-sm font-mono font-semibold text-slate-900 dark:text-white bg-white dark:bg-zinc-900 hover:bg-slate-100 dark:hover:bg-zinc-800 border border-slate-300 dark:border-zinc-700 hover:border-emerald-500/60 dark:hover:border-emerald-400/50 transition-all duration-300 shadow-sm dark:shadow-none"
             >
-              <MessageCircle className="w-4 h-4 mr-2 text-emerald-400" />
+              <MessageCircle className="w-4 h-4 mr-2 text-emerald-600 dark:text-emerald-400" />
               Chat on WhatsApp
             </a>
           </div>
@@ -237,9 +238,9 @@ export default function ConsultingPage() {
           {/* Stats */}
           <div className="pt-6 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto">
             {stats.map((s) => (
-              <div key={s.label} className="glass-panel p-4 rounded-xl border border-zinc-800 text-center">
+              <div key={s.label} className="glass-panel p-4 rounded-xl border border-slate-200 dark:border-zinc-800 text-center">
                 <div className={`text-2xl sm:text-3xl font-black font-mono ${s.color}`}>{s.value}</div>
-                <div className="text-[11px] font-mono text-zinc-400 uppercase mt-1">{s.label}</div>
+                <div className="text-[11px] font-mono text-slate-500 dark:text-zinc-400 uppercase mt-1">{s.label}</div>
               </div>
             ))}
           </div>
@@ -249,14 +250,14 @@ export default function ConsultingPage() {
       {/* SERVICES GRID */}
       <section className="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="mb-14">
-          <div className="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-3 flex items-center">
+          <div className="text-xs font-mono uppercase tracking-widest text-cyan-600 dark:text-cyan-400 mb-3 flex items-center">
             <Cpu className="w-3.5 h-3.5 mr-1.5" />
             Engineering Services
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight font-mono">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight font-mono">
             What We Offer
           </h2>
-          <p className="mt-3 text-zinc-400 text-sm max-w-2xl">
+          <p className="mt-3 text-slate-600 dark:text-zinc-400 text-sm max-w-2xl">
             Comprehensive technical consulting across the full project lifecycle — from site survey and specification through to commissioning and post-installation performance monitoring.
           </p>
         </div>
@@ -265,25 +266,25 @@ export default function ConsultingPage() {
           {services.map((svc) => {
             const Icon = svc.icon;
             const colorMap: Record<string, string> = {
-              cyan: 'border-cyan-500/30 bg-cyan-500/10 text-cyan-400',
-              amber: 'border-amber-500/30 bg-amber-500/10 text-amber-400',
-              emerald: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400',
+              cyan: 'border-cyan-500/30 bg-cyan-500/10 text-cyan-600 dark:text-cyan-400',
+              amber: 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400',
+              emerald: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
             };
-            const textColor: Record<string, string> = { cyan: 'text-cyan-400', amber: 'text-amber-400', emerald: 'text-emerald-400' };
+            const textColor: Record<string, string> = { cyan: 'text-cyan-600 dark:text-cyan-400', amber: 'text-amber-600 dark:text-amber-400', emerald: 'text-emerald-600 dark:text-emerald-400' };
             return (
-              <div key={svc.title} className="glass-panel rounded-2xl p-6 border border-zinc-800 hover:border-zinc-600 transition-all duration-300 group flex flex-col">
+              <div key={svc.title} className="glass-panel rounded-2xl p-6 border border-slate-200 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-600 transition-all duration-300 group flex flex-col">
                 <div className={`w-12 h-12 rounded-xl flex items-center justify-center border mb-5 ${colorMap[svc.color]}`}>
                   <Icon className="w-6 h-6" />
                 </div>
-                <h3 className="text-base font-bold font-mono text-white mb-3 group-hover:text-cyan-300 transition-colors">
+                <h3 className="text-base font-bold font-mono text-slate-900 dark:text-white mb-3 group-hover:text-cyan-600 dark:group-hover:text-cyan-300 transition-colors">
                   {svc.title}
                 </h3>
-                <p className="text-xs text-zinc-400 leading-relaxed mb-5 flex-1">{svc.desc}</p>
+                <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed mb-5 flex-1">{svc.desc}</p>
                 <ul className="space-y-1.5">
                   {svc.points.map((p) => (
                     <li key={p} className="flex items-start space-x-2">
                       <CheckCircle2 className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${textColor[svc.color]}`} />
-                      <span className="text-xs text-zinc-300 font-mono">{p}</span>
+                      <span className="text-xs text-slate-700 dark:text-zinc-300 font-mono">{p}</span>
                     </li>
                   ))}
                 </ul>
@@ -294,32 +295,32 @@ export default function ConsultingPage() {
       </section>
 
       {/* EXPO GALLERY — FIELD EXPERTISE */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 border-y border-zinc-800/60 bg-zinc-950/50">
+      <section className="py-20 px-4 sm:px-6 lg:px-8 border-y border-slate-200 dark:border-zinc-800/60 bg-slate-100/80 dark:bg-zinc-950/50">
         <div className="max-w-7xl mx-auto">
           <div className="mb-12 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
             <div>
-              <div className="text-xs font-mono uppercase tracking-widest text-amber-400 mb-3 flex items-center">
+              <div className="text-xs font-mono uppercase tracking-widest text-amber-600 dark:text-amber-400 mb-3 flex items-center">
                 <Globe className="w-3.5 h-3.5 mr-1.5" />
-                Industry Presence & Knowledge
+                Industry Presence &amp; Knowledge
               </div>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight font-mono">
-                Active at India's Premier Energy Expos
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight font-mono">
+                Active at India&apos;s Premier Energy Expos
               </h2>
-              <p className="mt-3 text-zinc-400 text-sm max-w-xl">
+              <p className="mt-3 text-slate-600 dark:text-zinc-400 text-sm max-w-xl">
                 Our engineering consultants are actively present at major renewable energy, solar, and power infrastructure expos across India — staying at the forefront of technology, standards, and industry practices.
               </p>
             </div>
-            <div className="glass-panel px-6 py-4 rounded-xl border border-amber-500/20 text-xs font-mono text-amber-300 max-w-xs">
-              <div className="text-amber-400 font-bold mb-1 uppercase tracking-wider">Recent Events</div>
-              <div className="text-zinc-400">Bharat RE Summit & Expo 2024</div>
-              <div className="text-zinc-400">Intersolar India 2024</div>
-              <div className="text-zinc-400">Renewable Energy Conclave 2024</div>
+            <div className="glass-panel px-6 py-4 rounded-xl border border-amber-500/30 dark:border-amber-500/20 text-xs font-mono text-amber-700 dark:text-amber-300 max-w-xs">
+              <div className="text-amber-600 dark:text-amber-400 font-bold mb-1 uppercase tracking-wider">Recent Events</div>
+              <div className="text-slate-600 dark:text-zinc-400">Bharat RE Summit &amp; Expo 2024</div>
+              <div className="text-slate-600 dark:text-zinc-400">Intersolar India 2024</div>
+              <div className="text-slate-600 dark:text-zinc-400">Renewable Energy Conclave 2024</div>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {expoImages.map((img) => (
-              <div key={img.src} className="group relative overflow-hidden rounded-2xl border border-zinc-800 hover:border-cyan-500/40 transition-all duration-500">
+              <div key={img.src} className="group relative overflow-hidden rounded-2xl border border-slate-200 dark:border-zinc-800 hover:border-cyan-500/40 transition-all duration-500 shadow-sm dark:shadow-none">
                 <div className="relative aspect-[3/4] w-full">
                   <Image
                     src={img.src}
@@ -341,29 +342,29 @@ export default function ConsultingPage() {
           {/* Industry Partners */}
           <div className="mt-14 grid grid-cols-1 md:grid-cols-2 gap-5">
             <div>
-              <h3 className="text-sm font-bold font-mono text-white uppercase mb-5 tracking-wider">
-                Industry Engagements & Collaboration
+              <h3 className="text-sm font-bold font-mono text-slate-900 dark:text-white uppercase mb-5 tracking-wider">
+                Industry Engagements &amp; Collaboration
               </h3>
               <div className="space-y-3">
                 {expertise.map((e) => (
-                  <div key={e.name} className="flex items-start space-x-3 glass-panel p-4 rounded-xl border border-zinc-800">
-                    <ShieldCheck className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
+                  <div key={e.name} className="flex items-start space-x-3 glass-panel p-4 rounded-xl border border-slate-200 dark:border-zinc-800">
+                    <ShieldCheck className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0 mt-0.5" />
                     <div>
-                      <div className="text-sm font-bold text-white font-mono">{e.name}</div>
-                      <div className="text-xs text-zinc-400 mt-0.5">{e.desc}</div>
+                      <div className="text-sm font-bold text-slate-900 dark:text-white font-mono">{e.name}</div>
+                      <div className="text-xs text-slate-600 dark:text-zinc-400 mt-0.5">{e.desc}</div>
                     </div>
                   </div>
                 ))}
               </div>
             </div>
             <div>
-              <h3 className="text-sm font-bold font-mono text-white uppercase mb-5 tracking-wider">
+              <h3 className="text-sm font-bold font-mono text-slate-900 dark:text-white uppercase mb-5 tracking-wider">
                 Industries We Serve
               </h3>
               <div className="grid grid-cols-1 gap-2">
                 {industries.map((ind) => (
-                  <div key={ind} className="flex items-center space-x-2 text-sm text-zinc-300">
-                    <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0" />
+                  <div key={ind} className="flex items-center space-x-2 text-sm text-slate-700 dark:text-zinc-300">
+                    <span className="w-1.5 h-1.5 rounded-full bg-cyan-500 dark:bg-cyan-400 shrink-0" />
                     <span className="font-mono text-xs">{ind}</span>
                   </div>
                 ))}
@@ -376,14 +377,14 @@ export default function ConsultingPage() {
       {/* SECTORS OF OPERATION */}
       <section className="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="mb-14 text-center">
-          <div className="text-xs font-mono uppercase tracking-widest text-amber-400 mb-3 flex items-center justify-center">
+          <div className="text-xs font-mono uppercase tracking-widest text-amber-600 dark:text-amber-400 mb-3 flex items-center justify-center">
             <HardHat className="w-3.5 h-3.5 mr-1.5" />
             Sectors of Operation
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight font-mono">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight font-mono">
             Where We Work
           </h2>
-          <p className="mt-3 text-zinc-400 text-sm max-w-2xl mx-auto">
+          <p className="mt-3 text-slate-600 dark:text-zinc-400 text-sm max-w-2xl mx-auto">
             We are actively involved across a diverse range of technology verticals and infrastructure sectors — bringing engineering precision and project management excellence to every domain.
           </p>
         </div>
@@ -392,7 +393,7 @@ export default function ConsultingPage() {
         <div className="mb-16">
           <div className="flex items-center gap-3 mb-6">
             <div className="h-px flex-1 bg-gradient-to-r from-transparent to-cyan-500/40" />
-            <span className="text-xs font-mono uppercase tracking-widest text-cyan-400 px-3 py-1 rounded-full border border-cyan-500/30 bg-cyan-500/5">
+            <span className="text-xs font-mono uppercase tracking-widest text-cyan-700 dark:text-cyan-400 px-3 py-1 rounded-full border border-cyan-500/30 bg-cyan-500/10 dark:bg-cyan-500/5">
               Technology Verticals
             </span>
             <div className="h-px flex-1 bg-gradient-to-l from-transparent to-cyan-500/40" />
@@ -403,12 +404,12 @@ export default function ConsultingPage() {
               return (
                 <div
                   key={sector.label}
-                  className="glass-panel rounded-xl border border-zinc-800 hover:border-cyan-500/40 p-3 flex flex-col items-center text-center gap-2 transition-all duration-300 group hover:bg-cyan-500/5"
+                  className="glass-panel rounded-xl border border-slate-200 dark:border-zinc-800 hover:border-cyan-500/40 p-3 flex flex-col items-center text-center gap-2 transition-all duration-300 group hover:bg-cyan-500/5"
                 >
                   <div className="w-9 h-9 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center group-hover:bg-cyan-500/20 transition-colors">
-                    <Icon className="w-4 h-4 text-cyan-400" />
+                    <Icon className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
                   </div>
-                  <span className="text-[11px] font-mono text-zinc-300 leading-tight">{sector.label}</span>
+                  <span className="text-[11px] font-mono text-slate-700 dark:text-zinc-300 leading-tight">{sector.label}</span>
                 </div>
               );
             })}
@@ -419,7 +420,7 @@ export default function ConsultingPage() {
         <div className="mb-16">
           <div className="flex items-center gap-3 mb-6">
             <div className="h-px flex-1 bg-gradient-to-r from-transparent to-amber-500/40" />
-            <span className="text-xs font-mono uppercase tracking-widest text-amber-400 px-3 py-1 rounded-full border border-amber-500/30 bg-amber-500/5">
+            <span className="text-xs font-mono uppercase tracking-widest text-amber-700 dark:text-amber-400 px-3 py-1 rounded-full border border-amber-500/30 bg-amber-500/10 dark:bg-amber-500/5">
               Infrastructure Sectors
             </span>
             <div className="h-px flex-1 bg-gradient-to-l from-transparent to-amber-500/40" />
@@ -430,12 +431,12 @@ export default function ConsultingPage() {
               return (
                 <div
                   key={sector.label}
-                  className="glass-panel rounded-xl border border-zinc-800 hover:border-amber-500/40 p-3.5 flex items-center gap-3 transition-all duration-300 group hover:bg-amber-500/5"
+                  className="glass-panel rounded-xl border border-slate-200 dark:border-zinc-800 hover:border-amber-500/40 p-3.5 flex items-center gap-3 transition-all duration-300 group hover:bg-amber-500/5"
                 >
                   <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0 group-hover:bg-amber-500/20 transition-colors">
-                    <Icon className="w-4 h-4 text-amber-400" />
+                    <Icon className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                   </div>
-                  <span className="text-xs font-mono text-zinc-300 leading-tight">{sector.label}</span>
+                  <span className="text-xs font-mono text-slate-700 dark:text-zinc-300 leading-tight">{sector.label}</span>
                 </div>
               );
             })}
@@ -446,18 +447,18 @@ export default function ConsultingPage() {
         <div>
           <div className="flex items-center gap-3 mb-6">
             <div className="h-px flex-1 bg-gradient-to-r from-transparent to-emerald-500/40" />
-            <span className="text-xs font-mono uppercase tracking-widest text-emerald-400 px-3 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/5">
-              Key Services & Capabilities
+            <span className="text-xs font-mono uppercase tracking-widest text-emerald-700 dark:text-emerald-400 px-3 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 dark:bg-emerald-500/5">
+              Key Services &amp; Capabilities
             </span>
             <div className="h-px flex-1 bg-gradient-to-l from-transparent to-emerald-500/40" />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {keyCapabilities.map((cap, i) => (
-              <div key={i} className="flex items-start gap-3 glass-panel rounded-xl border border-zinc-800 p-4 hover:border-emerald-500/30 transition-all duration-300">
+              <div key={i} className="flex items-start gap-3 glass-panel rounded-xl border border-slate-200 dark:border-zinc-800 p-4 hover:border-emerald-500/30 transition-all duration-300">
                 <div className="w-6 h-6 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0 mt-0.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 </div>
-                <span className="text-xs font-mono text-zinc-300 leading-relaxed">{cap}</span>
+                <span className="text-xs font-mono text-slate-700 dark:text-zinc-300 leading-relaxed">{cap}</span>
               </div>
             ))}
           </div>
@@ -467,11 +468,11 @@ export default function ConsultingPage() {
       {/* PROCESS STEPS */}
       <section className="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="mb-14 text-center">
-          <div className="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-3 flex items-center justify-center">
+          <div className="text-xs font-mono uppercase tracking-widest text-cyan-600 dark:text-cyan-400 mb-3 flex items-center justify-center">
             <ClipboardList className="w-3.5 h-3.5 mr-1.5" />
             Engagement Process
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight font-mono">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight font-mono">
             How We Engage
           </h2>
         </div>
@@ -486,13 +487,13 @@ export default function ConsultingPage() {
               { step: '03', title: 'Dialux Design & BOQ', desc: 'Full photometric simulation with lux map and itemised bill of quantities.' },
               { step: '04', title: 'Review & Specification Sign-off', desc: 'Collaborative review with your team. Revisions accommodated until approval.' },
               { step: '05', title: 'Supply & Commissioning Support', desc: 'Factory-direct supply with on-site commissioning guidance and performance docs.' },
-            ].map((p, idx) => (
+            ].map((p) => (
               <div key={p.step} className="relative text-center group">
-                <div className="w-16 h-16 mx-auto rounded-2xl bg-zinc-900 border border-zinc-700 group-hover:border-cyan-500/60 flex items-center justify-center mb-4 transition-all duration-300">
-                  <span className="text-xl font-black font-mono text-cyan-400">{p.step}</span>
+                <div className="w-16 h-16 mx-auto rounded-2xl bg-white dark:bg-zinc-900 border border-slate-300 dark:border-zinc-700 group-hover:border-cyan-500/60 flex items-center justify-center mb-4 transition-all duration-300 shadow-sm dark:shadow-none">
+                  <span className="text-xl font-black font-mono text-cyan-600 dark:text-cyan-400">{p.step}</span>
                 </div>
-                <h4 className="text-sm font-bold font-mono text-white mb-2">{p.title}</h4>
-                <p className="text-xs text-zinc-400 leading-relaxed">{p.desc}</p>
+                <h4 className="text-sm font-bold font-mono text-slate-900 dark:text-white mb-2">{p.title}</h4>
+                <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">{p.desc}</p>
               </div>
             ))}
           </div>
@@ -500,25 +501,25 @@ export default function ConsultingPage() {
       </section>
 
       {/* CTA BANNER */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 border-t border-zinc-800/60 bg-gradient-to-br from-zinc-950 via-zinc-900/50 to-zinc-950">
+      <section className="py-20 px-4 sm:px-6 lg:px-8 border-t border-slate-200 dark:border-zinc-800/60 bg-gradient-to-br from-slate-100 via-white to-slate-100 dark:from-zinc-950 dark:via-zinc-900/50 dark:to-zinc-950">
         <div className="max-w-4xl mx-auto text-center space-y-8">
-          <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-zinc-900/90 border border-cyan-500/30 text-cyan-400 text-xs font-mono">
+          <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-zinc-900/90 border border-cyan-500/30 text-cyan-700 dark:text-cyan-400 text-xs font-mono">
             <Zap className="w-3.5 h-3.5" />
             <span>START YOUR PROJECT CONSULTATION</span>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-black text-white font-mono tracking-tight uppercase">
-            Let's Engineer Your{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-amber-400">
+          <h2 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white font-mono tracking-tight uppercase">
+            Let&apos;s Engineer Your{' '}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-600 to-amber-500 dark:from-cyan-400 dark:to-amber-400">
               Lighting Vision
             </span>
           </h2>
-          <p className="text-zinc-300 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
+          <p className="text-slate-600 dark:text-zinc-300 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
             Share your project brief and our engineering team will respond within 24 hours with a preliminary feasibility assessment and next steps.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
               href="/contact?type=consulting#quote"
-              className="w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 rounded-xl text-sm font-mono font-bold text-zinc-950 bg-cyan-400 hover:bg-cyan-300 shadow-cyan-glow hover:scale-105 transition-all"
+              className="w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 rounded-xl text-sm font-mono font-bold text-white dark:text-zinc-950 bg-cyan-600 hover:bg-cyan-500 dark:bg-cyan-400 dark:hover:bg-cyan-300 shadow-cyan-glow hover:scale-105 transition-all"
             >
               <PhoneCall className="w-4 h-4 mr-2" />
               Book Project Consultation
@@ -527,9 +528,9 @@ export default function ConsultingPage() {
               href="https://wa.me/919799700898?text=Hi%20TakewayLED%2C%20I%20would%20like%20to%20consult%20an%20engineer%20for%20a%20lighting%20project."
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 rounded-xl text-sm font-mono font-semibold text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-emerald-400/50 transition-all"
+              className="w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 rounded-xl text-sm font-mono font-semibold text-slate-900 dark:text-white bg-white dark:bg-zinc-900 hover:bg-slate-100 dark:hover:bg-zinc-800 border border-slate-300 dark:border-zinc-700 hover:border-emerald-500/60 dark:hover:border-emerald-400/50 transition-all shadow-sm dark:shadow-none"
             >
-              <MessageCircle className="w-4 h-4 mr-2 text-emerald-400" />
+              <MessageCircle className="w-4 h-4 mr-2 text-emerald-600 dark:text-emerald-400" />
               WhatsApp: +91 97997 00898
             </a>
           </div>

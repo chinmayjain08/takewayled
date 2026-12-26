@@ -1,3 +1,17 @@
+export interface ProductVariant {
+  model: string;
+  name: string;
+  wattage: string;
+  capacity: string;
+  dimensions?: string;
+  ledSpec?: string;
+  solarPanel?: string;
+  battery?: string;
+  outputs?: string;
+  specialFeature?: string;
+  image_url?: string;
+}
+
 export interface Product {
   id: string;
   created_at: string;
@@ -18,12 +32,15 @@ export interface Product {
   image_url: string;
   catalog_pdf_url: string | null;
   is_featured: boolean;
+  /** Null until the product's models are saved from the admin panel. */
+  variants?: ProductVariant[] | null;
 }
 
 export type ProductInput = Omit<Product, 'id' | 'created_at'>;
 
 export interface CatalogFile {
   name: string;
+  title: string;
   id?: string | null;
   updated_at?: string | null;
   created_at?: string | null;

@@ -1,62 +1,52 @@
-'use client';
-
-import { useRouter, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
+import { CATEGORY_LABELS, mergeCategories } from '@/lib/categories';
 
 interface CategoryFilterProps {
   currentCategory: string;
+  search: string;
+  /** Number of products per category. */
+  counts: Record<string, number>;
 }
 
-export default function CategoryFilter({ currentCategory }: CategoryFilterProps) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-
-  const categories = [
-    { label: 'All Products (69)', value: 'all' },
-    { label: 'Solar Street Lights (15)', value: 'Solar Street Lights' },
-    { label: 'Indoor Commercial (6)', value: 'Indoor Commercial Lighting' },
-    { label: 'Architectural & Facade (3)', value: 'Architectural & Facade' },
-    { label: 'Commercial Floodlights (2)', value: 'Commercial Floodlights' },
-    { label: 'Roadway & Highway (1)', value: 'Roadway & Street Lights' },
-    { label: 'Industrial High Bays (2)', value: 'Industrial High Bays' },
-    { label: 'Smart Solar Spaces (6)', value: 'Smart Solar Spaces' },
-    { label: 'Defence & Camp Solutions (3)', value: 'Defence & Camp Solutions' },
-    { label: 'Solar CCTV Lights (6)', value: 'Solar CCTV Lights' },
-    { label: 'Solar Inverters & ESS (2)', value: 'Solar Inverters & ESS' },
-    { label: 'Solar Panels & Modules (3)', value: 'Solar Panels' },
-    { label: 'Solar Floodlights (3)', value: 'Solar Floodlights' },
-    { label: 'Garden, Post & Landscape (12)', value: 'Solar Post & Landscape' },
-    { label: 'Underwater & Pool (2)', value: 'Underwater & Landscape' },
-    { label: 'Portable Work Lights (2)', value: 'Portable Work Lights' },
+export default function CategoryFilter({ currentCategory, search, counts }: CategoryFilterProps) {
+  const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
+  const options = [
+    { value: '', label: 'All Products', count: total },
+    ...mergeCategories(Object.keys(counts))
+      .filter((c) => counts[c])
+      .map((c) => ({ value: c, label: CATEGORY_LABELS[c] || c, count: counts[c] })),
   ];
 
-  const handleSelect = (category: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (category === 'all') {
-      params.delete('category');
-    } else {
-      params.set('category', category);
-    }
-    router.push(`/products?${params.toString()}`);
+  const hrefFor = (category: string) => {
+    const params = new URLSearchParams();
+    if (category) params.set('category', category);
+    if (search) params.set('search', search);
+    const query = params.toString();
+    return query ? `/products?${query}` : '/products';
   };
 
   return (
-    <div className="flex flex-wrap gap-2 items-center">
-      {categories.map((c) => {
-        const active = (c.value === 'all' && !currentCategory) || currentCategory === c.value;
+    <nav
+      aria-label="Product categories"
+      className="flex gap-2 items-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap sm:overflow-visible"
+    >
+      {options.map(({ value, label, count }) => {
+        const active = currentCategory === value;
         return (
-          <button
-            key={c.value}
-            onClick={() => handleSelect(c.value)}
-            className={`px-4 py-2 rounded-lg text-xs font-mono font-medium transition-all duration-200 ${
+          <Link
+            key={value || 'all'}
+            href={hrefFor(value)}
+            aria-current={active ? 'page' : undefined}
+            className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-lg text-xs font-mono font-medium transition-all duration-200 ${
               active
-                ? 'bg-cyan-400 text-zinc-950 font-bold shadow-cyan-glow'
-                : 'bg-zinc-900/90 text-zinc-300 hover:text-white hover:bg-zinc-800 border border-zinc-800'
+                ? 'bg-cyan-600 dark:bg-cyan-400 text-white dark:text-zinc-950 font-bold shadow-cyan-glow'
+                : 'bg-white dark:bg-zinc-900/90 text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-800'
             }`}
           >
-            {c.label}
-          </button>
+            {label} ({count})
+          </Link>
         );
       })}
-    </div>
+    </nav>
   );
 }

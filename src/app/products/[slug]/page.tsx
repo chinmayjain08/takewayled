@@ -1,35 +1,17 @@
-import fs from 'fs';
-import path from 'path';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { supabase } from '@/lib/supabaseClient';
-import { Product } from '@/types/product';
+import { cache } from 'react';
+import JsonLd from '@/components/seo/JsonLd';
 import ProductDetailInteractive from '@/components/ProductDetailInteractive';
-import { PRODUCT_VARIANTS } from '@/data/productVariants';
+import { getEffectiveVariants, getProductBySlug } from '@/lib/products';
+import { productTitle } from '@/lib/seo';
+import { SITE_URL } from '@/lib/site';
+import { Product } from '@/types/product';
 
 export const revalidate = 30;
 
 interface ProductPageProps {
-  params: {
-    slug: string;
-  };
-}
-
-function getLocalProducts(): Product[] {
-  try {
-    const filePath = path.join(process.cwd(), 'catalog_products.json');
-    if (fs.existsSync(filePath)) {
-      const fileData = fs.readFileSync(filePath, 'utf8');
-      const parsed = JSON.parse(fileData);
-      return parsed.map((p: any, idx: number) => ({
-        id: p.id || `local-${idx}-${p.slug}`,
-        created_at: p.created_at || '2026-10-01T00:00:00Z',
-        ...p,
-      }));
-    }
-  } catch (e) {
-    console.error('Error reading local catalog_products.json:', e);
-  }
-  return [];
+  params: Promise<{ slug: string }>;
 }
 
 const ALIAS_MAP: Record<string, string> = {
@@ -56,47 +38,77 @@ const ALIAS_MAP: Record<string, string> = {
   'takeway-semi-integrated-solar-street-light-30w': 'takeway-semi-integrated-solar-street-light-50w',
 };
 
-async function getProductBySlug(slug: string): Promise<Product | null> {
-  try {
-    let { data, error } = await supabase
-      .from('products')
-      .select('*')
-      .eq('slug', slug)
-      .single();
+const findProduct = cache(async (slug: string): Promise<Product | null> => {
+  const product = await getProductBySlug(slug);
+  if (product || !ALIAS_MAP[slug]) return product;
+  return getProductBySlug(ALIAS_MAP[slug]);
+});
 
-    if (!data && ALIAS_MAP[slug]) {
-      const res = await supabase.from('products').select('*').eq('slug', ALIAS_MAP[slug]).single();
-      data = res.data;
-    }
+function summarize(text: string, max = 155): string {
+  const clean = (text || '').replace(/\s+/g, ' ').trim();
+  return clean.length <= max ? clean : `${clean.slice(0, max).replace(/\s+\S*$/, '')}…`;
+}
 
-    if (data) {
-      return data;
-    }
-  } catch (err) {
-    // fallback
-  }
+export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const product = await findProduct(slug);
+  if (!product) return { title: 'Product not found', robots: { index: false } };
 
-  // Fallback to local catalog_products.json
-  const local = getLocalProducts();
-  const found = local.find((p) => p.slug === slug);
-  if (found) return found;
-
-  if (ALIAS_MAP[slug]) {
-    const aliasFound = local.find((p) => p.slug === ALIAS_MAP[slug]);
-    if (aliasFound) return aliasFound;
-  }
-
-  return null;
+  const description = summarize(product.description);
+  const url = `/products/${product.slug}`;
+  return {
+    title: productTitle(product.name),
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: 'website',
+      siteName: 'TakewayLED',
+      title: product.name,
+      description,
+      url,
+      images: product.image_url ? [product.image_url] : ['/logo/logo-full.png'],
+    },
+  };
 }
 
 export default async function ProductDetailPage({ params }: ProductPageProps) {
-  const product = await getProductBySlug(params.slug);
+  const { slug } = await params;
+  const product = await findProduct(slug);
+  if (!product) notFound();
 
-  if (!product) {
-    notFound();
-  }
+  const variants = getEffectiveVariants(product);
+  const absolute = (path: string) => new URL(path, SITE_URL).toString();
+  const categoryUrl = absolute(`/products?category=${encodeURIComponent(product.category)}`);
 
-  const variants = PRODUCT_VARIANTS[product.slug] || [];
-
-  return <ProductDetailInteractive product={product} variants={variants} />;
+  return (
+    <>
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          name: product.name,
+          description: product.description,
+          category: product.category,
+          url: absolute(`/products/${product.slug}`),
+          ...(product.image_url && { image: absolute(product.image_url) }),
+          ...(variants.length > 0 && { model: variants.map((v) => v.model) }),
+          brand: { '@type': 'Brand', name: 'TakewayLED' },
+          manufacturer: { '@id': `${SITE_URL}/#organization` },
+        }}
+      />
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { name: 'Home', item: absolute('/') },
+            { name: 'Products', item: absolute('/products') },
+            { name: product.category, item: categoryUrl },
+            { name: product.name, item: absolute(`/products/${product.slug}`) },
+          ].map((entry, i) => ({ '@type': 'ListItem', position: i + 1, ...entry })),
+        }}
+      />
+      <ProductDetailInteractive key={product.slug} product={product} variants={variants} />
+    </>
+  );
 }

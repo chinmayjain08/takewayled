@@ -22,15 +22,16 @@ import {
   CheckCircle2,
   ArrowLeft,
 } from 'lucide-react';
+import imageLoader from '@/lib/imageLoader';
 import { CATALOG_REGISTRY, CatalogDefinition, CatalogPageMeta } from '@/data/catalogRegistry';
 
 // ─── Colour tokens per catalog ────────────────────────────────────────────────
-const COLOR_TOKENS: Record<string, { accent: string; border: string; badge: string; shadow: string; ring: string; btn: string }> = {
-  cyan:   { accent: 'text-cyan-400',   border: 'border-cyan-500/40',   badge: 'bg-cyan-400/10 border-cyan-400/40 text-cyan-400',   shadow: 'shadow-cyan-glow',   ring: 'ring-cyan-400',   btn: 'bg-cyan-400 hover:bg-cyan-300 text-zinc-950' },
-  amber:  { accent: 'text-amber-400',  border: 'border-amber-500/40',  badge: 'bg-amber-400/10 border-amber-400/40 text-amber-400',  shadow: 'shadow-amber-glow',  ring: 'ring-amber-400',  btn: 'bg-amber-400 hover:bg-amber-300 text-zinc-950' },
-  emerald:{ accent: 'text-emerald-400',border: 'border-emerald-500/40',badge: 'bg-emerald-400/10 border-emerald-400/40 text-emerald-400',shadow: '',ring: 'ring-emerald-400',btn: 'bg-emerald-400 hover:bg-emerald-300 text-zinc-950' },
-  violet: { accent: 'text-violet-400', border: 'border-violet-500/40', badge: 'bg-violet-400/10 border-violet-400/40 text-violet-400', shadow: '',               ring: 'ring-violet-400', btn: 'bg-violet-400 hover:bg-violet-300 text-zinc-950' },
-  rose:   { accent: 'text-rose-400',   border: 'border-rose-500/40',   badge: 'bg-rose-400/10 border-rose-400/40 text-rose-400',     shadow: '',               ring: 'ring-rose-400',   btn: 'bg-rose-400 hover:bg-rose-300 text-zinc-950' },
+const COLOR_TOKENS: Record<string, { accent: string; groupHoverAccent: string; hoverBorder: string; border: string; badge: string; shadow: string; ring: string; btn: string }> = {
+  cyan:   { accent: 'text-cyan-600 dark:text-cyan-400',       groupHoverAccent: 'group-hover:text-cyan-600 dark:group-hover:text-cyan-400',       hoverBorder: 'hover:border-cyan-500/40',   border: 'border-cyan-500/40',   badge: 'bg-cyan-500/10 border-cyan-500/40 text-cyan-700 dark:text-cyan-400',       shadow: 'shadow-cyan-glow',   ring: 'ring-cyan-500 dark:ring-cyan-400',       btn: 'bg-cyan-600 hover:bg-cyan-500 dark:bg-cyan-400 dark:hover:bg-cyan-300 text-white dark:text-zinc-950' },
+  amber:  { accent: 'text-amber-600 dark:text-amber-400',     groupHoverAccent: 'group-hover:text-amber-600 dark:group-hover:text-amber-400',     hoverBorder: 'hover:border-amber-500/40',  border: 'border-amber-500/40',  badge: 'bg-amber-500/10 border-amber-500/40 text-amber-700 dark:text-amber-400',    shadow: 'shadow-amber-glow',  ring: 'ring-amber-500 dark:ring-amber-400',     btn: 'bg-amber-400 hover:bg-amber-300 text-zinc-950' },
+  emerald:{ accent: 'text-emerald-600 dark:text-emerald-400', groupHoverAccent: 'group-hover:text-emerald-600 dark:group-hover:text-emerald-400', hoverBorder: 'hover:border-emerald-500/40',border: 'border-emerald-500/40',badge: 'bg-emerald-500/10 border-emerald-500/40 text-emerald-700 dark:text-emerald-400',shadow: '',           ring: 'ring-emerald-500 dark:ring-emerald-400', btn: 'bg-emerald-600 hover:bg-emerald-500 dark:bg-emerald-400 dark:hover:bg-emerald-300 text-white dark:text-zinc-950' },
+  violet: { accent: 'text-violet-600 dark:text-violet-400',   groupHoverAccent: 'group-hover:text-violet-600 dark:group-hover:text-violet-400',   hoverBorder: 'hover:border-violet-500/40', border: 'border-violet-500/40', badge: 'bg-violet-500/10 border-violet-500/40 text-violet-700 dark:text-violet-400', shadow: '',               ring: 'ring-violet-500 dark:ring-violet-400',   btn: 'bg-violet-600 hover:bg-violet-500 dark:bg-violet-400 dark:hover:bg-violet-300 text-white dark:text-zinc-950' },
+  rose:   { accent: 'text-rose-600 dark:text-rose-400',       groupHoverAccent: 'group-hover:text-rose-600 dark:group-hover:text-rose-400',       hoverBorder: 'hover:border-rose-500/40',   border: 'border-rose-500/40',   badge: 'bg-rose-500/10 border-rose-500/40 text-rose-700 dark:text-rose-400',        shadow: '',               ring: 'ring-rose-500 dark:ring-rose-400',       btn: 'bg-rose-600 hover:bg-rose-500 dark:bg-rose-400 dark:hover:bg-rose-300 text-white dark:text-zinc-950' },
 };
 
 // ─── Catalog Hub (all-catalogues overview) ────────────────────────────────────
@@ -38,15 +39,15 @@ function CatalogHub({ onSelect }: { onSelect: (id: string) => void }) {
   return (
     <div className="space-y-10">
       {/* Hero header */}
-      <div className="glass-panel p-6 sm:p-8 rounded-2xl border border-zinc-800 space-y-3 shadow-2xl">
-        <div className="inline-flex items-center space-x-2 text-xs font-mono text-amber-400 uppercase tracking-wider">
+      <div className="glass-panel p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-zinc-800 space-y-3 shadow-lg dark:shadow-2xl">
+        <div className="inline-flex items-center space-x-2 text-xs font-mono text-amber-600 dark:text-amber-400 uppercase tracking-wider">
           <BookOpen className="w-4 h-4" />
           <span>All Official Takeway Publications</span>
         </div>
-        <h2 className="text-xl sm:text-3xl font-black text-white font-mono tracking-tight">
+        <h2 className="text-xl sm:text-3xl font-black text-slate-900 dark:text-white font-mono tracking-tight">
           Complete Catalogue Library ({CATALOG_REGISTRY.length} Catalogues)
         </h2>
-        <p className="text-xs sm:text-sm text-zinc-300 max-w-3xl leading-relaxed">
+        <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 max-w-3xl leading-relaxed">
           Browse or download any of Takeway&apos;s official product catalogues. Click a catalogue to open its interactive page reader, or download the PDF directly.
         </p>
       </div>
@@ -58,23 +59,23 @@ function CatalogHub({ onSelect }: { onSelect: (id: string) => void }) {
           return (
             <div
               key={cat.id}
-              className={`group glass-panel rounded-2xl border border-zinc-800 hover:${tk.border} transition-all duration-300 overflow-hidden flex flex-col ${tk.shadow}`}
+              className={`group glass-panel rounded-2xl border border-slate-200 dark:border-zinc-800 ${tk.hoverBorder} transition-all duration-300 overflow-hidden flex flex-col ${tk.shadow}`}
             >
               {/* Thumbnail preview (first page) */}
               <div
-                className="relative aspect-[16/9] w-full bg-zinc-950 overflow-hidden cursor-pointer"
+                className="relative aspect-[16/9] w-full bg-slate-100 dark:bg-zinc-950 overflow-hidden cursor-pointer"
                 onClick={() => onSelect(cat.id)}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={cat.pages[0]?.imageSrc}
+                  src={cat.pages[0] && imageLoader({ src: cat.pages[0].imageSrc, width: 828 })}
                   alt={cat.name}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 bg-white"
                   loading="lazy"
                 />
                 {/* Gradient overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-transparent to-transparent" />
-                <div className={`absolute top-3 left-3 px-2.5 py-1 rounded-md text-[11px] font-mono font-bold border ${tk.badge}`}>
+                <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/75 via-transparent to-transparent" />
+                <div className={`absolute top-3 left-3 px-2.5 py-1 rounded-md text-[11px] font-mono font-bold border bg-white/90 dark:bg-zinc-950/85 backdrop-blur-md ${tk.badge}`}>
                   {cat.icon} {cat.pageCount} Pages
                 </div>
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
@@ -91,10 +92,10 @@ function CatalogHub({ onSelect }: { onSelect: (id: string) => void }) {
                   <span className={`text-[10px] font-mono uppercase tracking-widest ${tk.accent}`}>
                     {cat.subtitle}
                   </span>
-                  <h3 className={`text-base font-bold font-mono text-white group-hover:${tk.accent} transition-colors`}>
+                  <h3 className={`text-base font-bold font-mono text-slate-900 dark:text-white ${tk.groupHoverAccent} transition-colors`}>
                     {cat.name}
                   </h3>
-                  <p className="text-xs text-zinc-400 leading-relaxed line-clamp-2">
+                  <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed line-clamp-2">
                     {cat.description}
                   </p>
                 </div>
@@ -110,7 +111,7 @@ function CatalogHub({ onSelect }: { onSelect: (id: string) => void }) {
                   <a
                     href={cat.pdfUrl}
                     download
-                    className="inline-flex items-center justify-center px-4 py-2 rounded-lg text-xs font-mono font-bold bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 transition-all"
+                    className="inline-flex items-center justify-center px-4 py-2 rounded-lg text-xs font-mono font-bold bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-800 dark:text-zinc-200 border border-slate-300 dark:border-zinc-700 transition-all"
                   >
                     <Download className="w-3.5 h-3.5" />
                   </a>
@@ -175,7 +176,7 @@ function SingleCatalogViewer({ catalog, onBack }: { catalog: CatalogDefinition; 
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <button
           onClick={onBack}
-          className="inline-flex items-center text-xs font-mono text-zinc-400 hover:text-white transition-colors"
+          className="inline-flex items-center text-xs font-mono text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition-colors"
         >
           <ArrowLeft className="w-4 h-4 mr-1.5" />
           Back to All Catalogues
@@ -186,24 +187,24 @@ function SingleCatalogViewer({ catalog, onBack }: { catalog: CatalogDefinition; 
       </div>
 
       {/* Catalog hero card */}
-      <div className={`glass-panel p-6 sm:p-8 rounded-2xl border border-zinc-800 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 shadow-2xl`}>
+      <div className={`glass-panel p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-zinc-800 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 shadow-lg dark:shadow-2xl`}>
         <div className="space-y-2">
           <div className={`inline-flex items-center space-x-2 text-xs font-mono uppercase tracking-wider ${tk.accent}`}>
             <BookOpen className="w-4 h-4" />
             <span>{catalog.subtitle}</span>
           </div>
-          <h2 className="text-xl sm:text-3xl font-black text-white font-mono tracking-tight">
+          <h2 className="text-xl sm:text-3xl font-black text-slate-900 dark:text-white font-mono tracking-tight">
             {catalog.name}
           </h2>
-          <p className="text-xs sm:text-sm text-zinc-300 max-w-2xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 max-w-2xl leading-relaxed">
             {catalog.description}
           </p>
-          <div className={`flex flex-wrap items-center gap-3 pt-1 text-xs font-mono text-zinc-400`}>
+          <div className={`flex flex-wrap items-center gap-3 pt-1 text-xs font-mono text-slate-500 dark:text-zinc-400`}>
             <span className={`flex items-center ${tk.accent}`}>
               <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> {totalPages} Pages
             </span>
             <span>•</span>
-            <span className="text-zinc-300">{categories.length - 1} Categories</span>
+            <span className="text-slate-700 dark:text-zinc-300">{categories.length - 1} Categories</span>
           </div>
         </div>
 
@@ -220,7 +221,7 @@ function SingleCatalogViewer({ catalog, onBack }: { catalog: CatalogDefinition; 
             href={`https://wa.me/919799700898?text=Hi%20TakewayLED%2C%20please%20send%20me%20the%20${encodeURIComponent(catalog.name)}%20PDF%20and%20pricing.`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center px-5 py-3.5 rounded-xl text-xs font-mono font-bold text-emerald-400 bg-emerald-950/40 border border-emerald-500/40 hover:bg-emerald-900/40 transition-all"
+            className="inline-flex items-center justify-center px-5 py-3.5 rounded-xl text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-500/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition-all"
           >
             <MessageCircle className="w-4 h-4 mr-2" />
             Request on WhatsApp
@@ -229,13 +230,13 @@ function SingleCatalogViewer({ catalog, onBack }: { catalog: CatalogDefinition; 
       </div>
 
       {/* View mode switcher & page jump */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-zinc-800 pb-4">
-        <div className="flex items-center rounded-xl bg-zinc-900/90 p-1 border border-zinc-800 text-xs font-mono">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-200 dark:border-zinc-800 pb-4">
+        <div className="flex items-center rounded-xl bg-slate-100 dark:bg-zinc-900/90 p-1 border border-slate-200 dark:border-zinc-800 text-xs font-mono">
           <button
             type="button"
             onClick={() => setViewMode('reader')}
             className={`flex items-center px-4 py-2 rounded-lg transition-all ${
-              viewMode === 'reader' ? `${tk.btn} font-bold shadow-md` : 'text-zinc-400 hover:text-white'
+              viewMode === 'reader' ? `${tk.btn} font-bold shadow-md` : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <BookOpen className="w-4 h-4 mr-1.5" />
@@ -245,7 +246,7 @@ function SingleCatalogViewer({ catalog, onBack }: { catalog: CatalogDefinition; 
             type="button"
             onClick={() => setViewMode('grid')}
             className={`flex items-center px-4 py-2 rounded-lg transition-all ${
-              viewMode === 'grid' ? `${tk.btn} font-bold shadow-md` : 'text-zinc-400 hover:text-white'
+              viewMode === 'grid' ? `${tk.btn} font-bold shadow-md` : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <LayoutGrid className="w-4 h-4 mr-1.5" />
@@ -253,12 +254,12 @@ function SingleCatalogViewer({ catalog, onBack }: { catalog: CatalogDefinition; 
           </button>
         </div>
 
-        <div className="flex items-center space-x-2 text-xs font-mono text-zinc-400 w-full sm:w-auto">
+        <div className="flex items-center space-x-2 text-xs font-mono text-slate-600 dark:text-zinc-400 w-full sm:w-auto">
           <span>Jump to Page:</span>
           <select
             value={currentPageNum}
             onChange={(e) => handleSelectPage(parseInt(e.target.value))}
-            className="bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-cyan-400"
+            className="bg-white dark:bg-zinc-900 border border-slate-300 dark:border-zinc-800 rounded-lg px-3 py-1.5 text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:border-cyan-500 dark:focus:border-cyan-400"
           >
             {catalog.pages.map((p) => (
               <option key={p.pageNum} value={p.pageNum}>
@@ -272,9 +273,9 @@ function SingleCatalogViewer({ catalog, onBack }: { catalog: CatalogDefinition; 
       {/* ═══ READER MODE ═══ */}
       {viewMode === 'reader' && (
         <div className="space-y-6">
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-950 shadow-2xl overflow-hidden flex flex-col">
+          <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-xl dark:shadow-2xl overflow-hidden flex flex-col">
             {/* Top toolbar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 bg-zinc-900/80 border-b border-zinc-800">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 bg-slate-100 dark:bg-zinc-900/80 border-b border-slate-200 dark:border-zinc-800">
               <div className="flex items-center space-x-3">
                 <span className={`px-3 py-1 rounded-md text-xs font-mono font-bold border ${tk.badge}`}>
                   Page {currentPage.pageNum} of {totalPages}
@@ -285,25 +286,25 @@ function SingleCatalogViewer({ catalog, onBack }: { catalog: CatalogDefinition; 
               </div>
 
               <div className="flex items-center space-x-2">
-                <button type="button" onClick={handlePrevPage} className="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 hover:text-white border border-zinc-700 text-xs font-mono flex items-center transition-colors">
+                <button type="button" onClick={handlePrevPage} className="px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-800 dark:text-zinc-200 hover:text-slate-950 dark:hover:text-white border border-slate-300 dark:border-zinc-700 text-xs font-mono flex items-center transition-colors">
                   <ChevronLeft className="w-4 h-4 mr-1" /> Prev
                 </button>
-                <button type="button" onClick={handleNextPage} className="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 hover:text-white border border-zinc-700 text-xs font-mono flex items-center transition-colors">
+                <button type="button" onClick={handleNextPage} className="px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-800 dark:text-zinc-200 hover:text-slate-950 dark:hover:text-white border border-slate-300 dark:border-zinc-700 text-xs font-mono flex items-center transition-colors">
                   Next <ChevronRight className="w-4 h-4 ml-1" />
                 </button>
               </div>
 
               <div className="flex items-center space-x-2">
-                <button type="button" onClick={handleZoomIn} className="p-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 hover:text-white border border-zinc-700 transition-colors" title="Zoom In">
+                <button type="button" onClick={handleZoomIn} className="p-1.5 rounded-lg bg-white dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-800 dark:text-zinc-200 hover:text-slate-950 dark:hover:text-white border border-slate-300 dark:border-zinc-700 transition-colors" title="Zoom In">
                   <ZoomIn className="w-4 h-4" />
                 </button>
-                <button type="button" onClick={handleZoomOut} className="p-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 hover:text-white border border-zinc-700 transition-colors" title="Zoom Out">
+                <button type="button" onClick={handleZoomOut} className="p-1.5 rounded-lg bg-white dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-800 dark:text-zinc-200 hover:text-slate-950 dark:hover:text-white border border-slate-300 dark:border-zinc-700 transition-colors" title="Zoom Out">
                   <ZoomOut className="w-4 h-4" />
                 </button>
-                <button type="button" onClick={handleZoomReset} className="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 hover:text-white border border-zinc-700 font-mono text-xs transition-colors flex items-center" title="Reset Zoom">
+                <button type="button" onClick={handleZoomReset} className="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-800 dark:text-zinc-200 hover:text-slate-950 dark:hover:text-white border border-slate-300 dark:border-zinc-700 font-mono text-xs transition-colors flex items-center" title="Reset Zoom">
                   <RotateCcw className="w-3 h-3 mr-1" />{Math.round(zoomLevel * 100)}%
                 </button>
-                <button type="button" onClick={() => setIsFullscreenModal(true)} className="p-1.5 rounded-lg bg-cyan-950 border border-cyan-800 text-cyan-300 hover:text-white hover:bg-cyan-900 transition-colors" title="Fullscreen">
+                <button type="button" onClick={() => setIsFullscreenModal(true)} className="p-1.5 rounded-lg bg-cyan-50 dark:bg-cyan-950 border border-cyan-300 dark:border-cyan-800 text-cyan-700 dark:text-cyan-300 hover:text-cyan-900 dark:hover:text-white hover:bg-cyan-100 dark:hover:bg-cyan-900 transition-colors" title="Fullscreen">
                   <Maximize2 className="w-4 h-4" />
                 </button>
               </div>
@@ -311,7 +312,7 @@ function SingleCatalogViewer({ catalog, onBack }: { catalog: CatalogDefinition; 
 
             {/* Page canvas */}
             <div
-              className="relative w-full h-[60vh] sm:h-[75vh] bg-zinc-950 overflow-auto flex items-center justify-center p-2 sm:p-4 cursor-zoom-in touch-pan-y"
+              className="relative w-full h-[60vh] sm:h-[75vh] bg-slate-200/70 dark:bg-zinc-950 overflow-auto flex items-center justify-center p-2 sm:p-4 cursor-zoom-in touch-pan-y"
               onClick={() => setIsFullscreenModal(true)}
               title="Click to view in Fullscreen"
             >
@@ -323,22 +324,22 @@ function SingleCatalogViewer({ catalog, onBack }: { catalog: CatalogDefinition; 
                 <img
                   src={currentPage.imageSrc}
                   alt={currentPage.title}
-                  className="w-full h-full object-contain rounded-lg border border-zinc-800 bg-white"
+                  className="w-full h-full object-contain rounded-lg border border-slate-300 dark:border-zinc-800 bg-white"
                 />
               </div>
-              <div className="absolute bottom-4 right-4 bg-zinc-950/85 backdrop-blur-md border border-zinc-700/80 px-3 py-1.5 rounded-lg text-[11px] font-mono text-zinc-300 flex items-center pointer-events-none shadow-lg">
-                <Maximize2 className="w-3.5 h-3.5 mr-1.5 text-cyan-400" />
+              <div className="absolute bottom-4 right-4 bg-white/90 dark:bg-zinc-950/85 backdrop-blur-md border border-slate-300 dark:border-zinc-700/80 px-3 py-1.5 rounded-lg text-[11px] font-mono text-slate-800 dark:text-zinc-300 flex items-center pointer-events-none shadow-lg">
+                <Maximize2 className="w-3.5 h-3.5 mr-1.5 text-cyan-600 dark:text-cyan-400" />
                 Click image for Fullscreen Zoom
               </div>
             </div>
 
             {/* Bottom context bar */}
-            <div className="px-6 py-4 bg-zinc-900/80 border-t border-zinc-800 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div className="px-6 py-4 bg-slate-50 dark:bg-zinc-900/80 border-t border-slate-200 dark:border-zinc-800 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
               <div className="space-y-1">
-                <h3 className="text-sm sm:text-base font-bold font-mono text-white">{currentPage.title}</h3>
-                <p className="text-xs text-zinc-400 font-sans max-w-2xl leading-relaxed">{currentPage.summary}</p>
+                <h3 className="text-sm sm:text-base font-bold font-mono text-slate-900 dark:text-white">{currentPage.title}</h3>
+                <p className="text-xs text-slate-600 dark:text-zinc-400 font-sans max-w-2xl leading-relaxed">{currentPage.summary}</p>
               </div>
-              <div className="flex items-center gap-3 shrink-0">
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
                 {currentPage.productSlug && (
                   <Link
                     href={`/products/${currentPage.productSlug}`}
@@ -352,7 +353,7 @@ function SingleCatalogViewer({ catalog, onBack }: { catalog: CatalogDefinition; 
                   href={`https://wa.me/919799700898?text=Hi%20TakewayLED%2C%20I%20am%20inquiring%20about%20Page%20${currentPage.pageNum}%20(${encodeURIComponent(currentPage.title)})%20from%20the%20${encodeURIComponent(catalog.name)}.`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center px-4 py-2.5 rounded-xl text-xs font-mono font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-500/40 hover:bg-emerald-900/40 transition-all"
+                  className="inline-flex items-center px-4 py-2.5 rounded-xl text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-500/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition-all"
                 >
                   <MessageCircle className="w-3.5 h-3.5 mr-1.5" />
                   Inquire Page Specs
@@ -363,9 +364,9 @@ function SingleCatalogViewer({ catalog, onBack }: { catalog: CatalogDefinition; 
 
           {/* Quick-scroll thumbnail strip */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs font-mono text-zinc-400">
+            <div className="flex items-center justify-between text-xs font-mono text-slate-500 dark:text-zinc-400">
               <span className="flex items-center">
-                <Layers className="w-3.5 h-3.5 mr-1.5 text-cyan-400" />
+                <Layers className="w-3.5 h-3.5 mr-1.5 text-cyan-600 dark:text-cyan-400" />
                 Quick-Jump Thumbnail Carousel (click any page):
               </span>
               <span>All {totalPages} Pages</span>
@@ -379,11 +380,11 @@ function SingleCatalogViewer({ catalog, onBack }: { catalog: CatalogDefinition; 
                     type="button"
                     onClick={() => handleSelectPage(p.pageNum)}
                     className={`relative shrink-0 w-24 aspect-[1/1.414] rounded-lg overflow-hidden border transition-all ${
-                      isActive ? `border-${catalog.color}-400 ring-2 ${tk.ring} shadow-lg scale-105` : 'border-zinc-800 opacity-60 hover:opacity-100 hover:border-zinc-600'
+                      isActive ? `border-cyan-500 dark:border-cyan-400 ring-2 ${tk.ring} shadow-lg scale-105` : 'border-slate-300 dark:border-zinc-800 opacity-70 hover:opacity-100 hover:border-slate-400 dark:hover:border-zinc-600'
                     }`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={p.imageSrc} alt={`Thumb Page ${p.pageNum}`} className="w-full h-full object-cover bg-white" loading="lazy" />
+                    <img src={imageLoader({ src: p.imageSrc, width: 256 })} alt={`Thumb Page ${p.pageNum}`} className="w-full h-full object-cover bg-white" loading="lazy" />
                     <div className="absolute bottom-0 inset-x-0 bg-black/80 px-1 py-0.5 text-[10px] font-mono font-bold text-center text-white">
                       Pg {p.pageNum}
                     </div>
@@ -401,22 +402,22 @@ function SingleCatalogViewer({ catalog, onBack }: { catalog: CatalogDefinition; 
           {/* Search & filters */}
           <div className="flex flex-col md:flex-row justify-between items-stretch md:items-center gap-4">
             <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-slate-400 dark:text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 placeholder="Search by page number, name, or specs..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-zinc-900 border border-zinc-800 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-400 font-mono"
+                className="w-full bg-white dark:bg-zinc-900 border border-slate-300 dark:border-zinc-800 rounded-xl pl-10 pr-4 py-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-zinc-500 focus:outline-none focus:border-cyan-500 dark:focus:border-cyan-400 font-mono"
               />
               {searchQuery && (
-                <button onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white">
+                <button onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-500 hover:text-slate-900 dark:hover:text-white">
                   <X className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
-            <div className="text-xs font-mono text-zinc-400">
-              Showing <strong className="text-cyan-400">{filteredPages.length}</strong> of {totalPages} Pages
+            <div className="text-xs font-mono text-slate-600 dark:text-zinc-400">
+              Showing <strong className="text-cyan-600 dark:text-cyan-400">{filteredPages.length}</strong> of {totalPages} Pages
             </div>
           </div>
 
@@ -426,7 +427,7 @@ function SingleCatalogViewer({ catalog, onBack }: { catalog: CatalogDefinition; 
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-mono transition-all ${
-                  selectedCategory === cat ? `${tk.btn} font-bold` : 'bg-zinc-900 text-zinc-400 hover:text-white hover:bg-zinc-800 border border-zinc-800'
+                  selectedCategory === cat ? `${tk.btn} font-bold` : 'bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-400 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-800'
                 }`}
               >
                 {cat}
@@ -437,11 +438,11 @@ function SingleCatalogViewer({ catalog, onBack }: { catalog: CatalogDefinition; 
           {/* Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {filteredPages.map((page) => (
-              <div key={page.pageNum} className="group glass-panel rounded-2xl border border-zinc-800/80 hover:border-cyan-500/50 transition-all duration-300 overflow-hidden flex flex-col">
-                <div onClick={() => handleSelectPage(page.pageNum)} className="relative aspect-[1/1.414] w-full bg-zinc-950 overflow-hidden cursor-pointer">
+              <div key={page.pageNum} className="group glass-panel rounded-2xl border border-slate-200 dark:border-zinc-800/80 hover:border-cyan-500/50 transition-all duration-300 overflow-hidden flex flex-col">
+                <div onClick={() => handleSelectPage(page.pageNum)} className="relative aspect-[1/1.414] w-full bg-slate-100 dark:bg-zinc-950 overflow-hidden cursor-pointer">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={page.imageSrc} alt={page.title} className="w-full h-full object-contain p-2 bg-white transition-transform duration-300 group-hover:scale-105" loading="lazy" />
-                  <div className={`absolute top-3 left-3 bg-zinc-950/85 backdrop-blur-md border px-2.5 py-1 rounded-md text-[11px] font-mono font-bold shadow-md ${tk.badge}`}>
+                  <img src={imageLoader({ src: page.imageSrc, width: 828 })} alt={page.title} className="w-full h-full object-contain p-2 bg-white transition-transform duration-300 group-hover:scale-105" loading="lazy" />
+                  <div className={`absolute top-3 left-3 bg-white/95 dark:bg-zinc-950/85 backdrop-blur-md border px-2.5 py-1 rounded-md text-[11px] font-mono font-bold shadow-md ${tk.badge}`}>
                     Page {page.pageNum} of {totalPages}
                   </div>
                   <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
@@ -455,11 +456,11 @@ function SingleCatalogViewer({ catalog, onBack }: { catalog: CatalogDefinition; 
                 <div className="p-4 space-y-2 flex-1 flex flex-col justify-between">
                   <div>
                     <span className={`text-[10px] font-mono uppercase tracking-wider block ${tk.accent}`}>{page.category}</span>
-                    <h3 className="text-sm font-bold font-mono text-white group-hover:text-cyan-400 transition-colors line-clamp-2 mt-1">{page.title}</h3>
-                    <p className="text-xs text-zinc-400 line-clamp-2 mt-1 leading-relaxed">{page.summary}</p>
+                    <h3 className="text-sm font-bold font-mono text-slate-900 dark:text-white group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors line-clamp-2 mt-1">{page.title}</h3>
+                    <p className="text-xs text-slate-600 dark:text-zinc-400 line-clamp-2 mt-1 leading-relaxed">{page.summary}</p>
                   </div>
-                  <div className="pt-3 border-t border-zinc-800/80 flex items-center justify-between gap-2 mt-3">
-                    <button onClick={() => handleSelectPage(page.pageNum)} className="text-xs font-mono font-semibold text-zinc-300 hover:text-cyan-400 inline-flex items-center">
+                  <div className="pt-3 border-t border-slate-200 dark:border-zinc-800/80 flex items-center justify-between gap-2 mt-3">
+                    <button onClick={() => handleSelectPage(page.pageNum)} className="text-xs font-mono font-semibold text-slate-700 dark:text-zinc-300 hover:text-cyan-600 dark:hover:text-cyan-400 inline-flex items-center">
                       <Eye className="w-3.5 h-3.5 mr-1" />
                       Inspect Page
                     </button>
