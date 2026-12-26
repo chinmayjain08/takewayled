@@ -15,3 +15,10 @@
     "https://images\\.unsplash\\.com/.*",
     "https://catalog\\.wlimg\\.com/.*"
   ]
+
+# Send the old Netlify address to the real domain. Deploy previews use other hosts, so they are unaffected.
+[[redirects]]
+  from = "https://takewayled.netlify.app/*"
+  to = "https://takewayled.com/:splat"
+  status = 301
+  force = true
